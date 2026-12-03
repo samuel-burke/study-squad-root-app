@@ -30,7 +30,15 @@ import { useSounds } from "./state/useSounds";
 import { MiniPlayer, SoundsSheet } from "./components/SoundsSheet";
 import { useStudyRoom } from "./state/useStudyRoom";
 import { myTableView } from "./lib/view";
-import { pickLanguage, setLanguage, storedLanguage, storeLanguage, t, type Lang } from "./i18n";
+import {
+  loadLanguage,
+  pickLanguage,
+  setLanguage,
+  storedLanguage,
+  storeLanguage,
+  t,
+  type Lang,
+} from "./i18n";
 
 type Overlay =
   // `keys`: opened from the keyboard, so the sheet starts in its text box.
@@ -48,7 +56,10 @@ export function App({ gateway }: { gateway: StudyRoomGateway }) {
   // Your own pick, then your device, then the community default. Set before
   // anything below renders, so the whole app speaks it.
   const [language, setOwnLanguage] = useState(storedLanguage);
-  setLanguage(pickLanguage(language, navigator.languages, state.room?.features.language ?? ""));
+  const lang = pickLanguage(language, navigator.languages, state.room?.features.language ?? "");
+  setLanguage(lang);
+  const [, languageLoaded] = useState(0);
+  useEffect(() => void loadLanguage(lang).then(() => languageLoaded((n) => n + 1)), [lang]);
   const chooseLanguage = useCallback((lang: Lang | null) => {
     storeLanguage(lang);
     setOwnLanguage(lang);

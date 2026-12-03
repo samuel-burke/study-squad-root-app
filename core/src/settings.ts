@@ -219,7 +219,7 @@ export function parseSettings(raw: RawSettings): AppConfig {
     },
     recapLeaderboardEnabled: bool(room[r.recapLeaderboard], d.recapLeaderboardEnabled),
     goalsPublicByDefault: bool(room[r.goalsPublic], d.goalsPublicByDefault),
-    language: /^[a-z]{2}(-[A-Z]{2})?$/.test(language ?? "") ? language! : d.language,
+    language: /^[a-z]{2,3}(-[A-Z]{2})?$/.test(language ?? "") ? language! : d.language,
     busyPosts: {
       enabled: bool(room[r.busyPosts], d.busyPosts.enabled),
       threshold: limited(room[r.busyThreshold], "busyThreshold"),

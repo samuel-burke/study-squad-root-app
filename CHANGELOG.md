@@ -7,6 +7,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Added
 
 - Study Squad now speaks Spanish, Portuguese (Brazil), French and German. It follows your device language, and you can pick your own under **Your language** in Room settings. Admins can set a **Community language** in App settings for members whose device language isn't one of these. Numbers and dates follow your language too. Squad bot posts in the channel are still in English.
+- 25 more languages, machine translated: Italian, Dutch, Polish, Turkish, Russian, Ukrainian, Czech, Swedish, Danish, Norwegian, Finnish, Greek, Romanian, Hungarian, Indonesian, Malay, Vietnamese, Thai, Filipino, Hindi, Bengali, Japanese, Korean and Chinese (Simplified and Traditional). Each one loads only when someone uses it, so the app opens just as fast.
 
 ### Fixed
 

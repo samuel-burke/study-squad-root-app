@@ -7,6 +7,7 @@ import { App } from "../src/App";
 import {
   hours,
   LANGUAGES,
+  loadLanguage,
   num,
   pickLanguage,
   setLanguage,
@@ -22,11 +23,20 @@ import { fr } from "../src/i18n/fr";
 import { pt } from "../src/i18n/pt";
 import { TRACKS } from "../src/lib/library";
 
+const MORE = import.meta.glob<Messages>("../src/i18n/more/*.ts", {
+  import: "messages",
+  eager: true,
+});
+const more = (lang: string) => MORE[`../src/i18n/more/${lang}.ts`] as Messages;
+
 const TRANSLATIONS: [string, Messages][] = [
   ["es", es],
   ["pt-BR", pt],
   ["fr", fr],
   ["de", de],
+  ...Object.keys(LANGUAGES)
+    .filter((lang) => more(lang))
+    .map((lang): [string, Messages] => [lang, more(lang)]),
 ];
 
 afterEach(() => {
@@ -39,16 +49,27 @@ describe("picking a language", () => {
     expect(supported("es-MX")).toBe("es");
     expect(supported("pt-PT")).toBe("pt-BR");
     expect(supported("de")).toBe("de");
-    expect(supported("ja")).toBeUndefined();
+    expect(supported("ja-JP")).toBe("ja");
+    expect(supported("ar")).toBeUndefined();
     expect(supported("")).toBeUndefined();
+  });
+
+  it("maps close relatives to the language we have", () => {
+    expect(supported("no")).toBe("nb");
+    expect(supported("nn-NO")).toBe("nb");
+    expect(supported("tl")).toBe("fil");
+    expect(supported("zh-HK")).toBe("zh-TW");
+    expect(supported("zh-Hant-TW")).toBe("zh-TW");
+    expect(supported("zh-SG")).toBe("zh-CN");
+    expect(supported("zh")).toBe("zh-CN");
   });
 
   it("goes your pick, then your device, then the community, then English", () => {
     expect(pickLanguage("fr", ["de-DE"], "es")).toBe("fr");
     expect(pickLanguage(null, ["de-DE"], "es")).toBe("de");
-    expect(pickLanguage(null, ["ja-JP", "fr-CA"], "es")).toBe("fr");
-    expect(pickLanguage(null, ["ja-JP"], "es")).toBe("es");
-    expect(pickLanguage(null, ["ja-JP"], "")).toBe("en");
+    expect(pickLanguage(null, ["ar-SA", "fr-CA"], "es")).toBe("fr");
+    expect(pickLanguage(null, ["ar-SA"], "es")).toBe("es");
+    expect(pickLanguage(null, ["ar-SA"], "")).toBe("en");
     expect(pickLanguage("xx", [], "")).toBe("en");
   });
 });
@@ -82,6 +103,24 @@ describe.each(TRANSLATIONS)("%s", (_lang, messages) => {
     expect(Object.keys(messages.quests).sort()).toEqual(QUEST_POOL.map((q) => q.id).sort());
     for (const genre of new Set(TRACKS.map((track) => track.genre)))
       expect(messages.sounds.genres[genre], genre).toBeTruthy();
+  });
+});
+
+describe("machine translated languages", () => {
+  it("has a file for every listed language beyond the first five", () => {
+    const listed = Object.keys(LANGUAGES).slice(5);
+    expect(listed.length).toBe(25);
+    for (const lang of listed) expect(more(lang), lang).toBeDefined();
+    expect(Object.keys(MORE).length).toBe(listed.length);
+  });
+
+  it("shows English until the language loads, then switches", async () => {
+    setLanguage("ja");
+    expect(t.timer.title).toBe(en.timer.title);
+    await loadLanguage("ja");
+    setLanguage("ja");
+    expect(t.timer.title).toBe(more("ja").timer.title);
+    await loadLanguage("es");
   });
 });
 
@@ -126,7 +165,7 @@ describe("Your language", () => {
       .filter((o) => o.closest("select")?.id === "language")
       .map((o) => o.textContent);
     expect(options).toEqual(["Automatic (English)", ...Object.values(LANGUAGES)]);
-    expect(Object.keys(LANGUAGES) satisfies string[]).toEqual([
+    expect((Object.keys(LANGUAGES) satisfies string[]).slice(0, 5)).toEqual([
       "en",
       "es",
       "pt-BR",

@@ -2,6 +2,7 @@ import { LIMITS, type ScheduledSessionDto } from "@studyroom/core";
 import { useRef, useState } from "react";
 import { useArrowKeys } from "../state/useArrowKeys";
 import { toGatewayError, type Profile, type StudyRoomGateway } from "../api/gateway";
+import { locale, t } from "../i18n";
 
 interface Common {
   sessions: ScheduledSessionDto[];
@@ -10,21 +11,22 @@ interface Common {
 }
 
 const time = (ms: number) =>
-  new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  new Date(ms).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 
 function DateBadge({ ms }: { ms: number }) {
   const d = new Date(ms);
   return (
     <div className="sched-date" aria-hidden="true">
-      <span>{d.toLocaleDateString([], { weekday: "short" })}</span>
+      <span>{d.toLocaleDateString(locale, { weekday: "short" })}</span>
       <b>{d.getDate()}</b>
     </div>
   );
 }
 
 function meta(s: ScheduledSessionDto, youId: string, profiles: Map<string, Profile>) {
-  const by = s.byUserId === youId ? "you" : (profiles.get(s.byUserId)?.name ?? "someone");
-  return `${time(s.startsAtMs)} · by ${by} · ${s.goingUserIds.length} going`;
+  const by =
+    s.byUserId === youId ? t.schedule.you : (profiles.get(s.byUserId)?.name ?? t.schedule.someone);
+  return `${time(s.startsAtMs)} · ${t.schedule.by(by)} · ${t.schedule.going(s.goingUserIds.length)}`;
 }
 
 function RsvpButton(props: {
@@ -42,7 +44,7 @@ function RsvpButton(props: {
       disabled={props.busy}
       onClick={() => props.onRsvp(!going)}
     >
-      {going ? "✓ Going" : "I'm in"}
+      {going ? `✓ ${t.schedule.goingButton}` : t.schedule.imIn}
     </button>
   );
 }
@@ -89,7 +91,7 @@ export function SchedulePanel(
   return (
     <>
       {props.sessions.length === 0 ? (
-        <div className="small muted">Nothing scheduled yet.</div>
+        <div className="small muted">{t.schedule.nothing}</div>
       ) : (
         <ul ref={listRef} className="sched-list">
           {props.sessions.map((s) => (
@@ -112,7 +114,7 @@ export function SchedulePanel(
                   disabled={busy}
                   onClick={() => void run(() => gateway.cancelScheduledSession(s.id))}
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
               )}
             </li>
@@ -129,12 +131,12 @@ export function SchedulePanel(
         }}
       >
         <span className="small muted" style={{ fontWeight: 700 }}>
-          Schedule a session
+          {t.schedule.title}
         </span>
         <input
           className="input"
-          aria-label="Session name"
-          placeholder="Sunday exam cram"
+          aria-label={t.schedule.name}
+          placeholder={t.schedule.placeholder}
           maxLength={LIMITS.scheduledTitleMaxLength}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -142,14 +144,12 @@ export function SchedulePanel(
         <input
           className="input"
           type="datetime-local"
-          aria-label="When"
+          aria-label={t.start.when}
           value={when}
           onChange={(e) => setWhen(e.target.value)}
         />
         <span className="tiny dim">
-          {props.channelName
-            ? `Study Squad posts it in #${props.channelName} now, and again when it starts, pinging everyone who's in.`
-            : "Everyone in the room sees it here. Admins can pick a channel for reminders in Root's App settings."}
+          {props.channelName ? t.schedule.postsIn(props.channelName) : t.schedule.noChannel}
         </span>
         {error && (
           <div role="alert" className="small" style={{ color: "var(--coral-text)" }}>
@@ -161,7 +161,7 @@ export function SchedulePanel(
           className="btn btn-primary btn-start"
           disabled={busy || !title.trim() || !when}
         >
-          Schedule
+          {t.schedule.schedule}
         </button>
       </form>
     </>

@@ -10,6 +10,7 @@ import { nextLabel, phaseCaption, remainingFraction } from "../lib/view";
 import { BoltIcon } from "./Icons";
 import { TimerRing } from "./TimerRing";
 import { KeepGoing } from "./KeepGoing";
+import { t } from "../i18n";
 
 interface TimerCardProps {
   room: RoomStateDto;
@@ -49,7 +50,7 @@ export function TimerCard({
       : formatCountdown(timer.phaseEndsAt - now);
   // At a table other than the main one, the timer is that table's.
   const table = room.tables.find((t) => t.id === me.tableId && t.id !== MAIN_TABLE_ID);
-  const label = `${table ? table.name : "Room timer"} · ${presetLabel(timer.preset)}`;
+  const label = `${table ? table.name : t.view.roomTimer} · ${presetLabel(timer.preset)}`;
   const onSoloTimer = me.status === "soloFocus" || me.status === "soloBreak";
   const ring = (
     <TimerRing
@@ -65,7 +66,7 @@ export function TimerCard({
       {room.features.comboEnabled && room.roomParticipantCount > 0 && (
         <div className="ring-combo">
           <BoltIcon size={13} stroke="var(--amber-strong)" />
-          {formatCombo(room.combo)} combo
+          {t.timer.combo(formatCombo(room.combo))}
         </div>
       )}
     </TimerRing>
@@ -74,14 +75,14 @@ export function TimerCard({
   if (compact) return <div className="mobile-timer">{ring}</div>;
 
   return (
-    <section aria-label="Room timer" className="timer-card">
+    <section aria-label={t.view.roomTimer} className="timer-card">
       {ring}
       <div className="timer-info">
         <div>
           <div className="small muted" style={{ fontWeight: 500 }}>
             {label}
           </div>
-          <h1 className="timer-title">{table ? table.name : "Deep work, together"}</h1>
+          <h1 className="timer-title">{table ? table.name : t.timer.title}</h1>
         </div>
         <div className="rounds">
           {Array.from({ length: timer.rounds }, (_, i) => (
@@ -104,7 +105,7 @@ export function TimerCard({
           )}
           {me.onRoomTimer ? (
             <button type="button" className="btn" onClick={onLeave} disabled={busy}>
-              {table ? "Leave table" : "Leave room timer"}
+              {table ? t.timer.leaveTable : t.timer.leaveRoomTimer}
             </button>
           ) : (
             <button
@@ -114,12 +115,12 @@ export function TimerCard({
               aria-keyshortcuts="F"
               disabled={busy || onSoloTimer}
             >
-              Join room timer
+              {t.timer.joinRoomTimer}
             </button>
           )}
           {onSoloTimer ? (
             <button type="button" className="btn btn-quiet" onClick={onEndSolo} disabled={busy}>
-              {me.status === "soloBreak" ? "Skip solo break" : "End solo timer"}
+              {me.status === "soloBreak" ? t.timer.skipSoloBreak : t.timer.endSoloTimer}
             </button>
           ) : (
             <button
@@ -129,7 +130,7 @@ export function TimerCard({
               aria-keyshortcuts="S"
               disabled={busy || me.onRoomTimer}
             >
-              Start a solo timer
+              {t.timer.startSolo}
             </button>
           )}
         </div>

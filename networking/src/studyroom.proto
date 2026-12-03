@@ -131,6 +131,8 @@ message RoomFeatures {
   bool feedback_enabled = 9;
   // How the voice channel setting resolved, in words for admins. Empty when not set.
   string voice_channel_status = 10;
+  // Admins' default language, like "es", for members whose device language the app doesn't speak.
+  string language = 11;
 }
 
 // The community voice channel admins picked for studying together.

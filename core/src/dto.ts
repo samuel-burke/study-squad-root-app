@@ -84,6 +84,8 @@ export interface RoomFeaturesDto {
   streakFreezesEnabled: boolean;
   goalsPublicByDefault: boolean;
   postChannelName: string;
+  /** Admins' default language, for members whose device language the app doesn't speak. */
+  language: string;
   /** How the voice channel setting resolved, in words for admins. "" = not set. */
   voiceChannelStatus: string;
   /** The server can deliver feedback to the developer, so the box is shown. */

@@ -5,6 +5,7 @@ import type { Medal3D } from "../lib/medal3d";
 import { BOSS_SHOW, ShowPainter, type DrawMedal } from "../lib/unlockShow";
 import { BadgeMedal, FRAMES, METALS } from "./BadgeMedal";
 import { medalImage } from "./BadgeUnlocked";
+import { t } from "../i18n";
 
 /** Seconds the show keeps drawing after its music ends. */
 const LINGER = 1.5;
@@ -140,13 +141,13 @@ export function BossDefeated({ boss, onDismiss }: { boss: BossDto; onDismiss(): 
         <BadgeMedal badge={SLAYER} size={512} />
       </div>
       <div className="unlock-text">
-        <span className="unlock-eyebrow">Boss defeated!</span>
+        <span className="unlock-eyebrow">{t.unlock.bossDefeated}</span>
         <h2 id={titleId} className="unlock-name">
           {name}
         </h2>
         <p className="unlock-desc">
-          The room defeated {name}.
-          {boss.lootXp > 0 && ` Everyone who pitched in earned +${boss.lootXp} XP.`}
+          {t.unlock.roomDefeated(name)}
+          {boss.lootXp > 0 && ` ${t.unlock.loot(boss.lootXp)}`}
         </p>
         <button
           ref={button}
@@ -158,7 +159,7 @@ export function BossDefeated({ boss, onDismiss }: { boss: BossDto; onDismiss(): 
             onDismiss();
           }}
         >
-          Nice!
+          {t.common.nice}
         </button>
       </div>
     </div>

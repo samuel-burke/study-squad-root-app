@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toGatewayError, type StudyRoomGateway } from "../api/gateway";
 import { SelfTestPanel } from "./SelfTestPanel";
 import { Sheet } from "./Sheet";
+import { LANGUAGES, pickLanguage, supported, t, type Lang } from "../i18n";
 
 /**
  * Summary of the room's rules. Admins change most of them in Root's App
@@ -16,38 +17,58 @@ export function SettingsSheet({
   onClose,
   onSendFeedback,
   onShowShortcuts,
+  language,
+  onLanguage,
 }: {
   room: RoomStateDto;
   gateway: StudyRoomGateway;
+  /** Your own pick on this device; null follows your device and the community. */
+  language: Lang | null;
+  onLanguage(language: Lang | null): void;
   onClose(): void;
   onSendFeedback(): void;
   onShowShortcuts(): void;
 }) {
   const f = room.features;
+  const s = t.settings;
+  const community = supported(f.language);
   const rows: [string, string][] = [
-    [
-      "Room timer",
-      `${presetLabel(room.timer.preset)} · rounds of ${room.timer.rounds}, then a long break`,
-    ],
-    [
-      "Goals",
-      f.goalsPublicByDefault
-        ? "Shown by default. You can make yours private."
-        : "Private by default.",
-    ],
-    ["XP and levels", f.xpEnabled ? "On · 2 XP per focus minute, +25 per goal (5 a day)" : "Off"],
-    ["Combo multiplier", f.comboEnabled ? "On · +0.2x per extra person" : "Off"],
-    ["Weekly boss", f.bossEnabled ? `On · ${room.boss.name}` : "Off"],
-    ["Streak freezes", f.streakFreezesEnabled ? "One free missed day per week" : "Off"],
-    [
-      "Bot messages channel",
-      f.postChannelName ? `#${f.postChannelName}` : "None picked, so posts are off",
-    ],
+    [s.roomTimer, s.timerValue(presetLabel(room.timer.preset), room.timer.rounds)],
+    [s.goals, f.goalsPublicByDefault ? s.goalsShown : s.goalsPrivate],
+    [s.xp, f.xpEnabled ? s.xpOn : s.off],
+    [s.combo, f.comboEnabled ? s.comboOn : s.off],
+    [t.boss.weekly, f.bossEnabled ? `${s.on} · ${room.boss.name}` : s.off],
+    [s.freezes, f.streakFreezesEnabled ? s.freezesOn : s.off],
+    [s.botChannel, f.postChannelName ? `#${f.postChannelName}` : s.botChannelNone],
+    [s.communityLanguage, community ? LANGUAGES[community] : s.notSet],
   ];
-  const voiceStatus = f.voiceChannelStatus || "None set, so the Join voice button is hidden";
+  const voiceStatus = f.voiceChannelStatus || s.voiceNone;
+  const auto = LANGUAGES[pickLanguage(null, navigator.languages, f.language)];
   return (
     <Sheet labelledBy="settings-title" onClose={onClose}>
-      <h1 id="settings-title">Room settings</h1>
+      <h1 id="settings-title">{s.title}</h1>
+      <div className="field">
+        <div className="row-between" style={{ gap: 12 }}>
+          <label htmlFor="language" className="small muted" style={{ fontWeight: 700 }}>
+            {s.yourLanguage}
+          </label>
+          <select
+            id="language"
+            className="input"
+            style={{ flex: "0 1 220px", minWidth: 0 }}
+            value={language ?? ""}
+            onChange={(e) => onLanguage(supported(e.target.value) ?? null)}
+          >
+            <option value="">{s.automatic(auto)}</option>
+            {Object.entries(LANGUAGES).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <span className="tiny dim">{s.languageHint}</span>
+      </div>
       <dl style={{ margin: 0, display: "flex", flexDirection: "column", gap: 12 }}>
         {rows.map(([label, value]) => (
           <div key={label} className="row-between" style={{ alignItems: "flex-start" }}>
@@ -59,20 +80,18 @@ export function SettingsSheet({
         ))}
         <VoiceChannelSetting gateway={gateway} status={voiceStatus} />
       </dl>
-      <div className="tiny dim">
-        Community admins can change these in App settings for Study Squad.
-      </div>
+      <div className="tiny dim">{s.adminsHint}</div>
       {f.feedbackEnabled && (
         <button type="button" className="btn btn-quiet" onClick={onSendFeedback}>
-          Send feedback
+          {s.sendFeedback}
         </button>
       )}
       <button type="button" className="btn btn-quiet keyboard-only" onClick={onShowShortcuts}>
-        Keyboard shortcuts <kbd>?</kbd>
+        {t.shortcuts.title} <kbd>?</kbd>
       </button>
       {gateway.selfTest && <SelfTestPanel selfTest={gateway.selfTest} />}
       <button type="button" className="btn" onClick={onClose} data-autofocus>
-        Close
+        {t.common.close}
       </button>
     </Sheet>
   );
@@ -123,7 +142,7 @@ function VoiceChannelSetting({ gateway, status }: { gateway: StudyRoomGateway; s
   const row = (
     <div className="row-between" style={{ alignItems: "flex-start" }}>
       <dt className="small muted" style={{ fontWeight: 700 }}>
-        Voice channel
+        {t.settings.voiceChannel}
       </dt>
       <dd style={{ margin: 0, textAlign: "right", fontSize: 14 }}>{status}</dd>
     </div>
@@ -156,7 +175,7 @@ function VoiceChannelSetting({ gateway, status }: { gateway: StudyRoomGateway; s
       >
         <select
           className="input"
-          aria-label="Voice channel"
+          aria-label={t.settings.voiceChannel}
           value={picked}
           disabled={busy}
           style={{ flex: 1, minWidth: 0 }}
@@ -165,9 +184,9 @@ function VoiceChannelSetting({ gateway, status }: { gateway: StudyRoomGateway; s
             setSaved(false);
           }}
         >
-          <option value="">No voice channel picked</option>
+          <option value="">{t.settings.noVoicePicked}</option>
           {!known && choice.selectedId && (
-            <option value={choice.selectedId}>Missing channel</option>
+            <option value={choice.selectedId}>{t.settings.missingChannel}</option>
           )}
           {choice.channels.map((c) => (
             <option key={c.id} value={c.id}>
@@ -180,17 +199,15 @@ function VoiceChannelSetting({ gateway, status }: { gateway: StudyRoomGateway; s
           className="btn btn-primary"
           disabled={busy || picked === choice.selectedId}
         >
-          {busy ? "Saving" : "Save"}
+          {busy ? t.common.saving : t.common.save}
         </button>
       </form>
       {choice.channels.length === 0 && (
-        <span className="tiny dim">
-          Study Squad can't see any voice channels. Give it access to one in Root, then reopen this.
-        </span>
+        <span className="tiny dim">{t.settings.noVoiceChannels}</span>
       )}
       {saved && (
         <span role="status" className="tiny dim">
-          Saved. Everyone now gets this voice channel.
+          {t.settings.voiceSaved}
         </span>
       )}
       {error && (

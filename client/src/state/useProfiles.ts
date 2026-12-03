@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Profile, StudyRoomGateway } from "../api/gateway";
+import { t } from "../i18n";
 
 /** First wait before asking Root again after a failed lookup; doubles each time. */
 export const PROFILE_RETRY_MS = 2_000;
@@ -30,7 +31,8 @@ export function useProfiles(
           const next = new Map(current);
           for (const profile of found) next.set(profile.userId, profile);
           // Remember misses too, so a deleted account isn't fetched on every render.
-          for (const id of missing) if (!next.has(id)) next.set(id, { userId: id, name: "Member" });
+          for (const id of missing)
+            if (!next.has(id)) next.set(id, { userId: id, name: t.board.member });
           return next;
         });
       })

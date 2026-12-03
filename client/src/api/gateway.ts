@@ -13,6 +13,7 @@ import type {
   SnapshotDto,
   VoiceChannelChoiceDto,
 } from "@studyroom/core";
+import { t } from "../i18n";
 
 export interface Profile {
   userId: string;
@@ -157,5 +158,5 @@ export function toGatewayError(error: unknown): GatewayError {
       return new GatewayError(code, message);
     }
   }
-  return new GatewayError(0, "Couldn't reach Study Squad. Check your connection and try again.");
+  return new GatewayError(0, t.app.offline);
 }

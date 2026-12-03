@@ -1,4 +1,5 @@
 import type { BadgeTier } from "@studyroom/core";
+import { num, t as text } from "../i18n";
 
 /**
  * The cinematic behind a badge unlock, drawn on a canvas frame by frame and
@@ -603,7 +604,7 @@ export class ShowPainter {
       ctx.fillStyle = "#a99aa6";
       ctx.font = `500 ${R * 0.15}px Inter, sans-serif`;
       const left = Math.ceil(hp * (this.boss?.maxHp ?? 0));
-      ctx.fillText(`${left.toLocaleString()} HP left`, bx, by + h * 0.36);
+      ctx.fillText(text.unlock.hpLeft(num(left)), bx, by + h * 0.36);
       return;
     }
     this.shards(cx, cy, R * 1.4, dt, "#1e1519", c1);

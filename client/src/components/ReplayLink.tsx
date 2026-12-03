@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 /** The small "Replay" link under an unlock's Nice! button: plays the moment again from the start. */
 export function ReplayLink({ onReplay }: { onReplay(): void }) {
   return (
@@ -24,7 +26,7 @@ export function ReplayLink({ onReplay }: { onReplay(): void }) {
         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
         <path d="M3 3v5h5" />
       </svg>
-      Replay
+      {t.common.replay}
     </button>
   );
 }

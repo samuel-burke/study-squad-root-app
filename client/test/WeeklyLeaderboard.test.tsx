@@ -303,7 +303,7 @@ describe("WeeklyLeaderboard", () => {
     await user.click(within(periods).getByRole("button", { name: "All time" }));
     expect(await within(region).findByRole("heading", { name: "All time" }));
     expect(getLeaderboard).toHaveBeenLastCalledWith("xp", "all");
-    expect(within(region).getByRole("listitem", { name: "Rank 1, Kai, 9000 XP" }));
+    expect(within(region).getByRole("listitem", { name: "Rank 1, Kai, 9,000 XP" }));
     expect(within(region).getByText("You're hidden. Your 60 XP still count for you and the boss."));
 
     // Saving the opt-out keeps the board you're looking at.

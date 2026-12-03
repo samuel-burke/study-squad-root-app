@@ -7,14 +7,7 @@ import { clamp, SHOWS, ShowPainter, type DrawMedal, type Show } from "../lib/unl
 import { BadgeMedal, FRAMES, medalMetal } from "./BadgeMedal";
 import { ReplayLink } from "./ReplayLink";
 import { RingUnlocked } from "./RingUnlocked";
-
-const EYEBROWS: Record<BadgeTier, string> = {
-  bronze: "Badge unlocked",
-  silver: "Silver badge unlocked",
-  gold: "Gold badge unlocked!",
-  platinum: "Platinum badge unlocked!",
-  secret: "Secret badge found!",
-};
+import { badgeDescription, badgeName, t } from "../i18n";
 
 /** The tier's music with its quiet action effects, and a function that stops both. */
 function playShow(tier: BadgeTier): () => void {
@@ -315,11 +308,11 @@ function MedalUnlocked({
       {plain && <BadgeMedal badge={badge} size={168} className="unlock-plain" />}
 
       <div className="unlock-text">
-        <span className="unlock-eyebrow">{EYEBROWS[tier]}</span>
+        <span className="unlock-eyebrow">{t.unlock.eyebrows[tier]}</span>
         <h2 id={titleId} className="unlock-name">
-          {badge.name}
+          {badgeName(badge)}
         </h2>
-        <p className="unlock-desc">{badge.description}</p>
+        <p className="unlock-desc">{badgeDescription(badge)}</p>
         <button
           ref={button}
           type="button"
@@ -330,7 +323,7 @@ function MedalUnlocked({
             onDismiss();
           }}
         >
-          Nice!
+          {t.common.nice}
         </button>
         {onReplay && <ReplayLink onReplay={onReplay} />}
       </div>

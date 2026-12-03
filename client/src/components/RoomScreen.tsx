@@ -11,6 +11,7 @@ import { SessionPanel } from "./SessionPanel";
 import { TimerCard } from "./TimerCard";
 import { VoiceButton } from "./VoiceButton";
 import { KeepGoing } from "./KeepGoing";
+import { t } from "../i18n";
 
 export interface RoomScreenProps {
   room: RoomStateDto;
@@ -85,8 +86,8 @@ function Header({
           {room.timer.phase === "longBreak"
             ? phasePill(room.timer)
             : room.timer.phase === "idle"
-              ? "Timer free"
-              : `Round ${room.timer.round} of ${room.timer.rounds}`}
+              ? t.room.timerFree
+              : t.room.round(room.timer.round, room.timer.rounds)}
         </div>
       )}
       <div className="header-meta">
@@ -94,10 +95,10 @@ function Header({
         <button
           type="button"
           className="icon-btn"
-          aria-label="Sounds"
+          aria-label={t.room.sounds}
           aria-keyshortcuts="M"
           aria-haspopup="dialog"
-          title={ambientOn ? "Background sound on" : soundsMuted ? "Sounds off" : "Sounds on"}
+          title={ambientOn ? t.room.backgroundOn : soundsMuted ? t.room.soundsOff : t.room.soundsOn}
           onClick={onOpenSounds}
         >
           {soundsMuted && !ambientOn ? <SoundOffIcon size={18} /> : <SoundOnIcon size={18} />}
@@ -106,9 +107,9 @@ function Header({
         <button
           type="button"
           className="icon-btn"
-          aria-label="Your progress"
+          aria-label={t.room.progress}
           aria-keyshortcuts="P"
-          title="Your progress (P)"
+          title={`${t.room.progress} (P)`}
           onClick={onOpenProgress}
         >
           <ChartIcon size={18} />
@@ -116,9 +117,9 @@ function Header({
         <button
           type="button"
           className="icon-btn"
-          aria-label="Room settings"
+          aria-label={t.settings.title}
           aria-keyshortcuts=","
-          title="Room settings (,)"
+          title={`${t.settings.title} (,)`}
           onClick={onOpenSettings}
         >
           <SlidersIcon size={18} />
@@ -184,9 +185,9 @@ export function RoomScreen(props: RoomScreenProps) {
         {challenge}
         {props.podium}
         {board}
-        <nav className="bottom-bar" aria-label="Session">
+        <nav className="bottom-bar" aria-label={t.room.session}>
           <button type="button" className="btn btn-secondary" onClick={props.onOpenGoals}>
-            Goals · {done} of {me.goals.length}
+            {t.room.goalsCount(done, me.goals.length)}
           </button>
           {me.keepGoingEndsAt > now ? (
             // You're released at the cycle's end anyway, so Keep going takes Leave's spot.
@@ -198,11 +199,11 @@ export function RoomScreen(props: RoomScreenProps) {
             />
           ) : me.onRoomTimer ? (
             <button type="button" className="btn" onClick={props.onLeave} disabled={busy}>
-              Leave timer
+              {t.room.leaveTimer}
             </button>
           ) : me.status === "soloFocus" || me.status === "soloBreak" ? (
             <button type="button" className="btn" onClick={props.onEndSolo} disabled={busy}>
-              {me.status === "soloBreak" ? "Skip break" : "End solo"}
+              {me.status === "soloBreak" ? t.room.skipBreak : t.room.endSolo}
             </button>
           ) : (
             <button
@@ -211,7 +212,7 @@ export function RoomScreen(props: RoomScreenProps) {
               onClick={() => props.onStart("room")}
               disabled={busy || inSession}
             >
-              Start focusing
+              {t.room.startFocusing}
             </button>
           )}
         </nav>

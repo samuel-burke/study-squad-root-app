@@ -216,6 +216,37 @@
             }
           },
           {
+            "key": "language",
+            "title": "Community language",
+            "description": "Study Squad follows each member's device language. Members whose device language it doesn't speak get this one instead.",
+            "select": {
+              "multiSelect": false,
+              "values": ["en"],
+              "options": [
+                {
+                  "key": "en",
+                  "value": "English"
+                },
+                {
+                  "key": "es",
+                  "value": "Español"
+                },
+                {
+                  "key": "pt-BR",
+                  "value": "Português (Brasil)"
+                },
+                {
+                  "key": "fr",
+                  "value": "Français"
+                },
+                {
+                  "key": "de",
+                  "value": "Deutsch"
+                }
+              ]
+            }
+          },
+          {
             "key": "goalsPublicByDefault",
             "title": "Show goals by default",
             "description": "Members can always switch theirs to private.",

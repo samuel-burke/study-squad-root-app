@@ -6,10 +6,11 @@ import {
   type RoomStateDto,
   type RoomTimerDto,
 } from "@studyroom/core";
+import { t } from "../i18n";
 
 /** A table's name for the board. The main table has none of its own. */
 export function tableName(table: { id: string; name: string }): string {
-  return table.id === MAIN_TABLE_ID ? "Main table" : table.name;
+  return table.id === MAIN_TABLE_ID ? t.view.mainTable : table.name;
 }
 
 /**
@@ -33,14 +34,14 @@ export function statusChip(
   switch (member.status) {
     case "roomFocus":
       return {
-        label: `${tables?.get(member.tableId ?? "") ?? "Room timer"} · ${left}`,
+        label: `${tables?.get(member.tableId ?? "") ?? t.view.roomTimer} · ${left}`,
         tone: "room",
       };
     case "soloFocus":
-      return { label: `Solo · ${left}`, tone: "solo" };
+      return { label: `${t.view.solo} · ${left}`, tone: "solo" };
     case "roomBreak":
     case "soloBreak":
-      return { label: `Break · back in ${left}`, tone: "break" };
+      return { label: t.view.breakBackIn(left), tone: "break" };
   }
 }
 
@@ -53,12 +54,12 @@ export function rowTime(
   const left = formatCountdown(member.endsAt - now);
   switch (member.status) {
     case "roomFocus":
-      return tables?.get(member.tableId ?? "") ?? "Room";
+      return tables?.get(member.tableId ?? "") ?? t.view.room;
     case "soloFocus":
-      return `Solo ${left}`;
+      return `${t.view.solo} ${left}`;
     case "roomBreak":
     case "soloBreak":
-      return `Break ${left}`;
+      return `${t.view.break} ${left}`;
   }
 }
 
@@ -70,26 +71,26 @@ export function isFocusing(member: Pick<MemberCardDto, "status">): boolean {
 export function phasePill(timer: RoomTimerDto): string {
   switch (timer.phase) {
     case "idle":
-      return "Room timer is free";
+      return t.view.timerIsFree;
     case "focus":
-      return `Focus · round ${timer.round} of ${timer.rounds}`;
+      return `${t.view.focus} · ${t.view.round(timer.round, timer.rounds)}`;
     case "break":
-      return `Break · round ${timer.round} of ${timer.rounds}`;
+      return `${t.view.break} · ${t.view.round(timer.round, timer.rounds)}`;
     case "longBreak":
-      return "Long break";
+      return t.view.longBreak;
   }
 }
 
 export function phaseCaption(timer: RoomTimerDto): string {
   switch (timer.phase) {
     case "idle":
-      return "ready when you are";
+      return t.view.readyWhenYouAre;
     case "focus":
-      return "left in focus";
+      return t.view.leftInFocus;
     case "break":
-      return "left in break";
+      return t.view.leftInBreak;
     case "longBreak":
-      return "left in long break";
+      return t.view.leftInLongBreak;
   }
 }
 
@@ -98,15 +99,15 @@ export function nextLabel(timer: RoomTimerDto): string {
   const { preset } = timer;
   switch (timer.phase) {
     case "idle":
-      return "Join to start round 1 for everyone";
+      return t.view.joinToStart;
     case "focus":
       return timer.round === timer.rounds
-        ? `Next: ${preset.longBreakMinutes} minute long break for everyone`
-        : `Next: ${preset.breakMinutes} minute break for everyone`;
+        ? t.view.nextLongBreak(preset.longBreakMinutes)
+        : t.view.nextBreak(preset.breakMinutes);
     case "break":
-      return `Next: round ${timer.round + 1} of ${timer.rounds}`;
+      return t.view.nextRound(timer.round + 1, timer.rounds);
     case "longBreak":
-      return "Next: a fresh cycle for anyone still here";
+      return t.view.nextCycle;
   }
 }
 
@@ -185,7 +186,7 @@ export function percent(part: number, whole: number): number {
 /** How long a finished goal took, from adding it to ticking it off: "45m", "2h 10m", "3d 4h". */
 export function goalDuration(createdAt: number, completedAt: number): string {
   const minutes = Math.floor(Math.max(0, completedAt - createdAt) / 60_000);
-  if (minutes < 1) return "under a minute";
+  if (minutes < 1) return t.view.underAMinute;
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`;

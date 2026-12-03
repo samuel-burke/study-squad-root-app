@@ -1,13 +1,14 @@
-import { SHORTCUT_GROUPS } from "../lib/shortcuts";
+import { shortcutGroups } from "../lib/shortcuts";
 import { Sheet } from "./Sheet";
+import { t } from "../i18n";
 
 /** The "?" list of keyboard shortcuts. */
 export function ShortcutsSheet({ onClose }: { onClose(): void }) {
   return (
     <Sheet labelledBy="shortcuts-title" onClose={onClose} className="sheet-wide shortcuts-sheet">
-      <h1 id="shortcuts-title">Keyboard shortcuts</h1>
+      <h1 id="shortcuts-title">{t.shortcuts.title}</h1>
       <div className="shortcut-groups">
-        {SHORTCUT_GROUPS.map((group, i) => (
+        {shortcutGroups().map((group, i) => (
           <section key={group.title} aria-labelledby={`keys-${i}`}>
             <h2 id={`keys-${i}`} className="shortcut-group-title">
               {group.title}
@@ -28,10 +29,10 @@ export function ShortcutsSheet({ onClose }: { onClose(): void }) {
         ))}
       </div>
       <p className="tiny dim" style={{ margin: 0 }}>
-        Shortcuts pause while you type. Root's own shortcuts (Ctrl and ⌘ keys) still work.
+        {t.shortcuts.note}
       </p>
       <button type="button" className="btn" onClick={onClose} data-autofocus>
-        Close
+        {t.common.close}
       </button>
     </Sheet>
   );

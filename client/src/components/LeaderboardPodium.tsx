@@ -1,4 +1,4 @@
-import { formatHours, type LeaderboardDto } from "@studyroom/core";
+import type { LeaderboardDto } from "@studyroom/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StudyRoomGateway } from "../api/gateway";
 import { useArrowKeys } from "../state/useArrowKeys";
@@ -6,6 +6,7 @@ import { useProfiles } from "../state/useProfiles";
 import { Avatar } from "./Avatar";
 import { TrophyIcon } from "./Icons";
 import { OpenProfileButton } from "./MemberBoard";
+import { hours, t } from "../i18n";
 
 /**
  * This week's top three by focus time, on the room screen, so the race is in
@@ -53,25 +54,27 @@ export function LeaderboardPodium({
   if (!board) return null;
 
   const nameOf = (userId: string) =>
-    profiles.get(userId)?.name ?? (userId === youId ? "You" : "Member");
+    profiles.get(userId)?.name ?? (userId === youId ? t.common.you : t.board.member);
   const myRank = !board.me.hidden && board.me.rank > 0 ? board.me.rank : null;
 
   if (compact) {
     const summary =
       top.length === 0
-        ? "Leaderboard. Nobody has focused yet this week."
-        : `Leaderboard. This week's top ${top.length}: ${top.map((e) => nameOf(e.userId)).join(", ")}.` +
-          (myRank ? ` You're number ${myRank}.` : "");
+        ? t.leaderboard.nobodyYetShort
+        : t.leaderboard.topSummary(
+            top.map((e) => nameOf(e.userId)),
+            myRank,
+          );
     return (
       <button
         type="button"
         className="podium-strip"
-        aria-label={`${summary} Open the full leaderboard`}
+        aria-label={`${summary} ${t.leaderboard.openFull}`}
         onClick={onOpenLeaderboard}
       >
         <TrophyIcon size={18} stroke="var(--amber-text)" />
         {top.length === 0 ? (
-          <span className="small">Be first on this week&apos;s board</span>
+          <span className="small">{t.leaderboard.beFirst}</span>
         ) : (
           top.map((e) => (
             <span key={e.userId} className="podium-avatar">
@@ -82,35 +85,35 @@ export function LeaderboardPodium({
             </span>
           ))
         )}
-        {myRank && <span className="podium-you">You #{myRank}</span>}
-        <span className="podium-go">Leaderboard ›</span>
+        {myRank && <span className="podium-you">{t.leaderboard.youRank(myRank)}</span>}
+        <span className="podium-go">{t.leaderboard.go}</span>
       </button>
     );
   }
 
   return (
-    <section className="card" aria-label="Top of the leaderboard">
+    <section className="card" aria-label={t.leaderboard.podiumLabel}>
       <div className="row-between">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <TrophyIcon size={18} stroke="var(--amber-text)" />
-          <h2 className="podium-title">Race to the top</h2>
+          <h2 className="podium-title">{t.leaderboard.race}</h2>
         </div>
-        <span className="tiny dim">This week</span>
+        <span className="tiny dim">{t.leaderboard.periods.week.title}</span>
       </div>
       {top.length === 0 ? (
-        <div className="small muted">Nobody has focused yet this week. Start a timer!</div>
+        <div className="small muted">{t.leaderboard.nobodyYet}</div>
       ) : (
         <ol ref={rowsRef} className="goal-list leaderboard" style={{ gap: 6 }}>
           {top.map((e) => {
             const you = e.userId === youId;
             const name = nameOf(e.userId);
-            const time = formatHours(e.focusMinutes);
+            const time = hours(e.focusMinutes);
             return (
               <li
                 key={e.userId}
                 className="member-row"
                 data-you={you}
-                aria-label={`Rank ${e.rank}, ${name}, ${time}`}
+                aria-label={t.leaderboard.rank(e.rank, name, time)}
               >
                 <OpenProfileButton
                   name={name}
@@ -132,11 +135,11 @@ export function LeaderboardPodium({
       )}
       {myRank && myRank > 3 && (
         <div className="small muted">
-          {`You're #${myRank} with ${formatHours(board.me.focusMinutes)} this week.`}
+          {t.leaderboard.youreRank(myRank, hours(board.me.focusMinutes))}
         </div>
       )}
       <button type="button" className="btn btn-quiet" onClick={onOpenLeaderboard}>
-        See the full leaderboard
+        {t.leaderboard.seeAll}
       </button>
     </section>
   );

@@ -2280,6 +2280,7 @@ export class StudyRoomEngine {
         postChannelName: this.config.postChannelId ? this.config.postChannelName : "",
         feedbackEnabled: this.deps.feedbackInbox !== undefined,
         voiceChannelStatus: this.config.voiceChannelStatus,
+        language: this.config.language,
       },
       voice: this.config.voiceChannelId
         ? {

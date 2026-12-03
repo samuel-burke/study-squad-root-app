@@ -12,21 +12,10 @@ import {
 import { useRef, useState } from "react";
 import { useArrowKeys } from "../state/useArrowKeys";
 import { BadgeMedal } from "./BadgeMedal";
+import { badgeDescription, badgeName, locale, t } from "../i18n";
 
-const CATEGORY_TITLES: Record<BadgeCategory, string> = {
-  streak: "Streaks",
-  level: "Levels",
-  focus: "Focus",
-  room: "Room and combo",
-  goals: "Goals",
-  boss: "Weekly boss",
-  quests: "Weekly quests",
-  leaderboard: "Leaderboard",
-  secret: "Secret badges",
-};
-
-const earnedDate = (at: number) =>
-  new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+export const earnedDate = (at: number) =>
+  new Date(at).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
 
 /**
  * Every badge, grouped by category. Locked badges are dimmed and say how to
@@ -76,44 +65,42 @@ export function BadgeShelf({
 
   const detailRow = (badge: BadgeDefinition) => (
     <li key={`${badge.id}-detail`} className="badge-detail-row">
-      <div className="badge-detail" role="region" aria-label="Badge details">
+      <div className="badge-detail" role="region" aria-label={t.badges.details}>
         {badge.secret && detailEarned === undefined ? (
           <>
-            <strong>A secret badge</strong>
-            <span className="small muted">
-              Nobody tells you how to get these. Keep studying and see what happens.
-            </span>
+            <strong>{t.badges.aSecret}</strong>
+            <span className="small muted">{t.badges.secretHint}</span>
           </>
         ) : (
           <>
             <div className="badge-detail-head">
               <BadgeMedal badge={badge} size={44} locked={detailEarned === undefined} />
-              <strong>{badge.name}</strong>
+              <strong>{badgeName(badge)}</strong>
               {onReplay && detailEarned !== undefined && (
                 <button
                   type="button"
                   className="link-btn small badge-detail-replay"
                   onClick={() => onReplay(badge.id)}
                 >
-                  Replay
+                  {t.common.replay}
                 </button>
               )}
             </div>
-            <span className="small muted">{badge.description}</span>
+            <span className="small muted">{badgeDescription(badge)}</span>
             {detailEarned !== undefined ? (
               <div className="row-between small">
-                <span className="dim">Earned {earnedDate(detailEarned)}</span>
+                <span className="dim">{t.badges.earnedOn(earnedDate(detailEarned))}</span>
                 <button
                   type="button"
                   className="link-btn"
                   disabled={busy}
                   onClick={() => togglePin(badge.id)}
                 >
-                  {card.showcase.includes(badge.id) ? "Take off my card" : "Show on my card"}
+                  {card.showcase.includes(badge.id) ? t.badges.takeOff : t.badges.showOn}
                 </button>
               </div>
             ) : (
-              <span className="small dim">Not earned yet</span>
+              <span className="small dim">{t.badges.notEarned}</span>
             )}
           </>
         )}
@@ -122,19 +109,19 @@ export function BadgeShelf({
   );
 
   return (
-    <section ref={shelfRef} className="card" aria-label="Badges">
+    <section ref={shelfRef} className="card" aria-label={t.badges.title}>
       <div className="row-between">
-        <h2 style={{ fontSize: 16 }}>Badges</h2>
+        <h2 style={{ fontSize: 16 }}>{t.badges.title}</h2>
         <span className="tiny dim tabular">
-          {visibleEarned} of {visibleTotal} · {secretsFound} of {secrets.length} secrets
+          {t.badges.counts(visibleEarned, visibleTotal, secretsFound, secrets.length)}
         </span>
       </div>
 
-      <div className="showcase" aria-label="On your card">
-        <span className="small muted">On your card</span>
+      <div className="showcase" aria-label={t.badges.onYourCard}>
+        <span className="small muted">{t.badges.onYourCard}</span>
         <div className="showcase-badges">
           {card.showcase.length === 0 ? (
-            <span className="small dim">Earn a badge to show it here</span>
+            <span className="small dim">{t.badges.earnToShow}</span>
           ) : (
             card.showcase.flatMap((id) => {
               const badge = badgeById(id);
@@ -142,7 +129,7 @@ export function BadgeShelf({
                 ? [
                     <span key={id} className="badge-pill">
                       <BadgeMedal badge={badge} size={22} />
-                      {badge.name}
+                      {badgeName(badge)}
                     </span>,
                   ]
                 : [];
@@ -156,21 +143,21 @@ export function BadgeShelf({
             disabled={busy}
             onClick={() => onShowcase([])}
           >
-            Show my newest instead
+            {t.badges.showNewest}
           </button>
         )}
       </div>
 
       {[...groups.entries()].map(([category, badges]) => (
         <div key={category} className="badge-group">
-          <h3 className="badge-group-title">{CATEGORY_TITLES[category]}</h3>
+          <h3 className="badge-group-title">{t.badges.categories[category]}</h3>
           <ul className="badge-grid badge-grid-shelf">
             {badges.flatMap((badge) => {
               const has = earnedAt.has(badge.id);
               const hidden = badge.secret === true && !has;
               const label = hidden
-                ? "Secret badge, not found yet"
-                : `${badge.name}${has ? ", earned" : ", locked"}`;
+                ? t.badges.secretNotFound
+                : `${badgeName(badge)}, ${has ? t.badges.earned : t.badges.locked}`;
               const tile = (
                 <li key={badge.id}>
                   <button
@@ -183,7 +170,7 @@ export function BadgeShelf({
                     onClick={() => setSelected(selected === badge.id ? null : badge.id)}
                   >
                     <BadgeMedal badge={badge} size={52} locked={!has} />
-                    <span className="badge-name">{hidden ? "???" : badge.name}</span>
+                    <span className="badge-name">{hidden ? "???" : badgeName(badge)}</span>
                   </button>
                 </li>
               );
@@ -215,12 +202,12 @@ export function CardStylePicker({
   const stylesRef = useRef<HTMLUListElement>(null);
   useArrowKeys(stylesRef, { pick: true });
   return (
-    <section className="card" aria-label="Card style">
+    <section className="card" aria-label={t.badges.cardStyle}>
       <div className="row-between">
-        <h2 style={{ fontSize: 16 }}>Card style</h2>
-        <span className="tiny dim">What others see on the board</span>
+        <h2 style={{ fontSize: 16 }}>{t.badges.cardStyle}</h2>
+        <span className="tiny dim">{t.badges.cardStyleHint}</span>
       </div>
-      <ul ref={stylesRef} className="style-grid" role="radiogroup" aria-label="Card style">
+      <ul ref={stylesRef} className="style-grid" role="radiogroup" aria-label={t.badges.cardStyle}>
         <li>
           <button
             type="button"
@@ -231,8 +218,8 @@ export function CardStylePicker({
             disabled={busy}
             onClick={() => onPick("")}
           >
-            <span className="style-name">Automatic</span>
-            <span className="tiny dim">Best for your level</span>
+            <span className="style-name">{t.badges.automatic}</span>
+            <span className="tiny dim">{t.badges.bestForLevel}</span>
           </button>
         </li>
         {CARD_STYLES.map((style) => {
@@ -241,10 +228,10 @@ export function CardStylePicker({
           // A style behind a secret badge doesn't say which badge until you have it.
           const lock =
             "level" in style.unlock
-              ? `Level ${style.unlock.level}`
+              ? t.xp.level(style.unlock.level)
               : badge?.secret
-                ? "Secret badge"
-                : `${badge?.name ?? "A badge"} badge`;
+                ? t.badges.secretBadge
+                : t.badges.namedBadge(badge ? badgeName(badge) : "?");
           return (
             <li key={style.id}>
               <button
@@ -258,7 +245,7 @@ export function CardStylePicker({
                 onClick={() => onPick(style.id)}
               >
                 <span className="style-name">{style.name}</span>
-                <span className="tiny dim">{unlocked ? "Unlocked" : lock}</span>
+                <span className="tiny dim">{unlocked ? t.badges.unlocked : lock}</span>
               </button>
             </li>
           );

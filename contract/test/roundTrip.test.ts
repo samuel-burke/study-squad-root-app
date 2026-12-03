@@ -160,6 +160,7 @@ const room: RoomStateDto = {
     postChannelName: "study-hall",
     voiceChannelStatus: "#Study voice",
     feedbackEnabled: true,
+    language: "pt-BR",
   },
   voice: { channelName: "Study voice", joinUrl: "https://rootapp.com/x", userIds: ["u1", "u3"] },
 };

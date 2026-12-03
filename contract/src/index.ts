@@ -235,6 +235,7 @@ export function roomToProto(room: RoomStateDto): RoomState {
       postChannelName: room.features.postChannelName,
       voiceChannelStatus: room.features.voiceChannelStatus,
       feedbackEnabled: room.features.feedbackEnabled,
+      language: room.features.language,
     },
     voice: {
       channelName: room.voice.channelName,
@@ -455,6 +456,7 @@ export function roomFromProto(room: RoomState | undefined): RoomStateDto {
       postChannelName: features?.postChannelName ?? "",
       voiceChannelStatus: features?.voiceChannelStatus ?? "",
       feedbackEnabled: features?.feedbackEnabled ?? false,
+      language: features?.language ?? "",
     },
     voice: {
       channelName: room?.voice?.channelName ?? "",

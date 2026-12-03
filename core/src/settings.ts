@@ -24,6 +24,7 @@ export const SETTINGS = {
     recapTime: "recapTime",
     recapLeaderboard: "recapLeaderboard",
     timeZone: "timeZone",
+    language: "language",
     goalsPublic: "goalsPublicByDefault",
     busyPosts: "busyPosts",
     busyThreshold: "busyThreshold",
@@ -80,6 +81,8 @@ export interface AppConfig {
   /** List the week's top focusers in the daily recap. */
   recapLeaderboardEnabled: boolean;
   goalsPublicByDefault: boolean;
+  /** Language for members whose device language the app doesn't speak, like "es" or "pt-BR". */
+  language: string;
   busyPosts: { enabled: boolean; threshold: number };
   /**
    * The squad bot: posts in the channel when the room timer starts, switches
@@ -117,6 +120,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   recap: { enabled: true, hours: 21, minutes: 0 },
   recapLeaderboardEnabled: true,
   goalsPublicByDefault: true,
+  language: "en",
   busyPosts: { enabled: true, threshold: NUMBER_LIMITS.busyThreshold.default },
   squadBot: { enabled: true, mentions: false },
   xp: { enabled: true },
@@ -194,6 +198,7 @@ export function parseSettings(raw: RawSettings): AppConfig {
 
   const tz = firstString(room[r.timeZone]);
   const channel = firstString(room[r.postChannel]);
+  const language = firstString(room[r.language]);
 
   return {
     ...presetFrom(
@@ -214,6 +219,7 @@ export function parseSettings(raw: RawSettings): AppConfig {
     },
     recapLeaderboardEnabled: bool(room[r.recapLeaderboard], d.recapLeaderboardEnabled),
     goalsPublicByDefault: bool(room[r.goalsPublic], d.goalsPublicByDefault),
+    language: /^[a-z]{2}(-[A-Z]{2})?$/.test(language ?? "") ? language! : d.language,
     busyPosts: {
       enabled: bool(room[r.busyPosts], d.busyPosts.enabled),
       threshold: limited(room[r.busyThreshold], "busyThreshold"),

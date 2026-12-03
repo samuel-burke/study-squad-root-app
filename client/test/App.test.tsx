@@ -236,7 +236,9 @@ describe("Study Squad app", () => {
     const dialog = screen.getByRole("dialog", { name: "Room settings" });
     await waitFor(() => expect(gateway.getVoiceChannels).toHaveBeenCalled());
     expect(dialog).toHaveTextContent("#Study voice");
-    expect(within(dialog).queryByRole("combobox", { name: "Voice channel" })).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("combobox", { name: "Voice channel" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows why feedback couldn't be sent and keeps the note", async () => {

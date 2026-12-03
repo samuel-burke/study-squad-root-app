@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Study Squad now speaks Spanish, Portuguese (Brazil), French and German. It follows your device language, and you can pick your own under **Your language** in Room settings. Admins can set a **Community language** in App settings for members whose device language isn't one of these. Numbers and dates follow your language too. Squad bot posts in the channel are still in English.
+
 ### Fixed
 
 - A day saved by a streak freeze shows ice blue on the Progress calendar even when it had some unfinished focus time. Before, it showed the pale focus color, so the used freeze looked missing.

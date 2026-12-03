@@ -1,5 +1,4 @@
 import {
-  formatHours,
   type LeaderboardDto,
   type LeaderboardEntryDto,
   type LeaderboardMetric,
@@ -12,49 +11,15 @@ import { useProfiles } from "../state/useProfiles";
 import { Avatar } from "./Avatar";
 import { OpenProfileButton } from "./MemberBoard";
 import { Toggle } from "./Toggle";
+import { hours, num, t } from "../i18n";
 
-const METRICS: { by: LeaderboardMetric; label: string }[] = [
-  { by: "minutes", label: "Minutes" },
-  { by: "xp", label: "XP" },
-];
+const METRICS: LeaderboardMetric[] = ["minutes", "xp"];
+const PERIODS: LeaderboardPeriod[] = ["week", "month", "year", "all"];
 
-const PERIODS: {
-  period: LeaderboardPeriod;
-  label: string;
-  title: string;
-  resets: string;
-  /** Finishes "…yet" and "Your 2 hrs…", so all time just leaves it off. */
-  when: string;
-}[] = [
-  {
-    period: "week",
-    label: "Week",
-    title: "This week",
-    resets: "Resets Monday",
-    when: " this week",
-  },
-  {
-    period: "month",
-    label: "Month",
-    title: "This month",
-    resets: "Resets on the 1st",
-    when: " this month",
-  },
-  {
-    period: "year",
-    label: "Year",
-    title: "This year",
-    resets: "Resets January 1",
-    when: " this year",
-  },
-  { period: "all", label: "All time", title: "All time", resets: "Never resets", when: "" },
-];
-
-const periodInfo = (period: LeaderboardPeriod) =>
-  PERIODS.find((p) => p.period === period) ?? PERIODS[0]!;
+const periodInfo = (period: LeaderboardPeriod) => t.leaderboard.periods[period];
 
 const amount = (by: LeaderboardMetric, entry: Pick<LeaderboardEntryDto, "focusMinutes" | "xp">) =>
-  by === "xp" ? `${entry.xp} XP` : formatHours(entry.focusMinutes);
+  by === "xp" ? `${num(entry.xp)} XP` : hours(entry.focusMinutes);
 
 /**
  * Standings for this week, month, year or all time, by focus minutes or XP,
@@ -144,32 +109,32 @@ export function WeeklyLeaderboard({
   };
 
   return (
-    <section className="card" aria-label="Leaderboard">
+    <section className="card" aria-label={t.leaderboard.title}>
       <div className="row-between">
         <h2 style={{ fontSize: 16 }}>{shown.title}</h2>
         <span className="tiny dim">{shown.resets}</span>
       </div>
-      <div ref={periodRef} className="segmented" role="group" aria-label="Period">
+      <div ref={periodRef} className="segmented" role="group" aria-label={t.leaderboard.period}>
         {PERIODS.map((p) => (
           <button
-            key={p.period}
+            key={p}
             type="button"
-            aria-pressed={period === p.period}
-            onClick={() => p.period !== period && pick(() => setPeriod(p.period))}
+            aria-pressed={period === p}
+            onClick={() => p !== period && pick(() => setPeriod(p))}
           >
-            {p.label}
+            {periodInfo(p).label}
           </button>
         ))}
       </div>
-      <div ref={byRef} className="segmented" role="group" aria-label="Rank by">
+      <div ref={byRef} className="segmented" role="group" aria-label={t.leaderboard.rankBy}>
         {METRICS.map((m) => (
           <button
-            key={m.by}
+            key={m}
             type="button"
-            aria-pressed={by === m.by}
-            onClick={() => m.by !== by && pick(() => setBy(m.by))}
+            aria-pressed={by === m}
+            onClick={() => m !== by && pick(() => setBy(m))}
           >
-            {m.label}
+            {m === "xp" ? "XP" : t.leaderboard.minutes}
           </button>
         ))}
       </div>
@@ -179,7 +144,7 @@ export function WeeklyLeaderboard({
           {error}
         </div>
       )}
-      {!board && !error && <div className="muted small">Loading…</div>}
+      {!board && !error && <div className="muted small">{t.progress.loading}</div>}
       {error && (!board || board.by !== by || board.period !== period) && (
         <button
           type="button"
@@ -190,16 +155,14 @@ export function WeeklyLeaderboard({
             setAttempt((n) => n + 1);
           }}
         >
-          Try again
+          {t.common.tryAgain}
         </button>
       )}
 
       {board && (
         <>
           {board.entries.length === 0 ? (
-            <div className="small muted">
-              {`${shownBy === "xp" ? "Nobody has earned XP" : "Nobody has focused"} yet${shown.when}. Start a timer!`}
-            </div>
+            <div className="small muted">{t.leaderboard.empty(shownBy === "xp", shown.when)}</div>
           ) : (
             <ol ref={rowsRef} className="goal-list leaderboard" style={{ gap: 6 }}>
               {board.entries.map((entry) => (
@@ -229,16 +192,16 @@ export function WeeklyLeaderboard({
           )}
           {board.me.hidden && (
             <div className="small muted">
-              {`You're hidden. Your ${amount(shownBy, board.me)}${shown.when} still count for you and the boss.`}
+              {t.leaderboard.hidden(amount(shownBy, board.me), shown.when)}
             </div>
           )}
           <div className="setting-row">
             <div>
-              <div style={{ fontWeight: 700 }}>Show me on the leaderboard</div>
-              <div className="hint">Also lists you in recap rankings</div>
+              <div style={{ fontWeight: 700 }}>{t.leaderboard.showMe}</div>
+              <div className="hint">{t.leaderboard.showMeHint}</div>
             </div>
             <Toggle
-              label="Show me on the leaderboard"
+              label={t.leaderboard.showMe}
               checked={!board.me.hidden}
               disabled={saving}
               onChange={(shown) => void setShown(shown)}
@@ -263,10 +226,14 @@ function LeaderboardRow({
   you: boolean;
   onOpen?(): void;
 }) {
-  const name = profile?.name ?? (you ? "You" : "Member");
+  const name = profile?.name ?? (you ? t.common.you : t.board.member);
   const time = amount(by, entry);
   return (
-    <li className="member-row" data-you={you} aria-label={`Rank ${entry.rank}, ${name}, ${time}`}>
+    <li
+      className="member-row"
+      data-you={you}
+      aria-label={t.leaderboard.rank(entry.rank, name, time)}
+    >
       <OpenProfileButton name={name} you={you} onOpen={onOpen} />
       <span className="rank tabular" aria-hidden="true">
         {entry.rank}

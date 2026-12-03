@@ -216,6 +216,137 @@
             }
           },
           {
+            "key": "language",
+            "title": "Community language",
+            "description": "Study Squad follows each member's device language. Members whose device language it doesn't speak get this one instead.",
+            "select": {
+              "multiSelect": false,
+              "values": ["en"],
+              "options": [
+                {
+                  "key": "en",
+                  "value": "English"
+                },
+                {
+                  "key": "es",
+                  "value": "Español"
+                },
+                {
+                  "key": "pt-BR",
+                  "value": "Português (Brasil)"
+                },
+                {
+                  "key": "fr",
+                  "value": "Français"
+                },
+                {
+                  "key": "de",
+                  "value": "Deutsch"
+                },
+                {
+                  "key": "it",
+                  "value": "Italiano"
+                },
+                {
+                  "key": "nl",
+                  "value": "Nederlands"
+                },
+                {
+                  "key": "pl",
+                  "value": "Polski"
+                },
+                {
+                  "key": "tr",
+                  "value": "Türkçe"
+                },
+                {
+                  "key": "ru",
+                  "value": "Русский"
+                },
+                {
+                  "key": "uk",
+                  "value": "Українська"
+                },
+                {
+                  "key": "cs",
+                  "value": "Čeština"
+                },
+                {
+                  "key": "sv",
+                  "value": "Svenska"
+                },
+                {
+                  "key": "da",
+                  "value": "Dansk"
+                },
+                {
+                  "key": "nb",
+                  "value": "Norsk bokmål"
+                },
+                {
+                  "key": "fi",
+                  "value": "Suomi"
+                },
+                {
+                  "key": "el",
+                  "value": "Ελληνικά"
+                },
+                {
+                  "key": "ro",
+                  "value": "Română"
+                },
+                {
+                  "key": "hu",
+                  "value": "Magyar"
+                },
+                {
+                  "key": "id",
+                  "value": "Bahasa Indonesia"
+                },
+                {
+                  "key": "ms",
+                  "value": "Bahasa Melayu"
+                },
+                {
+                  "key": "vi",
+                  "value": "Tiếng Việt"
+                },
+                {
+                  "key": "th",
+                  "value": "ไทย"
+                },
+                {
+                  "key": "fil",
+                  "value": "Filipino"
+                },
+                {
+                  "key": "hi",
+                  "value": "हिन्दी"
+                },
+                {
+                  "key": "bn",
+                  "value": "বাংলা"
+                },
+                {
+                  "key": "ja",
+                  "value": "日本語"
+                },
+                {
+                  "key": "ko",
+                  "value": "한국어"
+                },
+                {
+                  "key": "zh-CN",
+                  "value": "简体中文"
+                },
+                {
+                  "key": "zh-TW",
+                  "value": "繁體中文"
+                }
+              ]
+            }
+          },
+          {
             "key": "goalsPublicByDefault",
             "title": "Show goals by default",
             "description": "Members can always switch theirs to private.",

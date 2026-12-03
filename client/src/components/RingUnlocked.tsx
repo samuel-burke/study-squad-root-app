@@ -5,6 +5,7 @@ import { playSound } from "../lib/clips";
 import type { Ring3D } from "../lib/ring3d";
 import { BadgeMedal } from "./BadgeMedal";
 import { ReplayLink } from "./ReplayLink";
+import { badgeDescription, badgeName, t } from "../i18n";
 
 /** Seconds until the ring is lit and the text shows (the timeline in lib/ring3d.ts). */
 const LAND = 2.88;
@@ -100,11 +101,11 @@ export function RingUnlocked({
       <div ref={stage} className="unlock-canvas" aria-hidden="true" />
       {plain && <BadgeMedal badge={badge} size={220} className="unlock-plain" />}
       <div className="unlock-text">
-        <span className="unlock-eyebrow">New color unlocked</span>
+        <span className="unlock-eyebrow">{t.unlock.newColor}</span>
         <h2 id={titleId} className="unlock-name">
-          {badge.name}
+          {badgeName(badge)}
         </h2>
-        <p className="unlock-desc">{badge.description}</p>
+        <p className="unlock-desc">{badgeDescription(badge)}</p>
         <button
           ref={button}
           type="button"
@@ -115,7 +116,7 @@ export function RingUnlocked({
             onDismiss();
           }}
         >
-          Nice!
+          {t.common.nice}
         </button>
         {onReplay && <ReplayLink onReplay={onReplay} />}
       </div>

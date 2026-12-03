@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Celebration as CelebrationState } from "../state/roomState";
+import { t } from "../i18n";
 
 const COLORS = ["#F5B83D", "#46C7AE", "#FF6B57", "#9DB7FF"];
 
@@ -46,7 +47,7 @@ export function Celebration({ celebration }: { celebration: CelebrationState }) 
       </div>
       <div className="celebration" role="status">
         {/* Short enough for one line on a phone; the combo is already in the timer. */}
-        Round {celebration.round} complete · {people} finished
+        {t.celebration.round(celebration.round, people)}
         {celebration.xpEarned ? ` · +${celebration.xpEarned} XP` : ""}
       </div>
     </>

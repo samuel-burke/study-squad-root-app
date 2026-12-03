@@ -12,6 +12,7 @@ import { useArrowKeys } from "../state/useArrowKeys";
 import { PeopleIcon, TimerIcon } from "./Icons";
 import { Sheet } from "./Sheet";
 import { Toggle } from "./Toggle";
+import { t } from "../i18n";
 
 export const SOLO_LENGTHS = [15, 25, 45, 60, 90] as const;
 
@@ -34,12 +35,13 @@ function roomHint(room: RoomStateDto, now: number) {
   const nextCombo = formatCombo(
     comboFor(room.roomParticipantCount + 1, room.features.comboEnabled),
   );
-  const comboText = room.features.comboEnabled ? ` · combo goes to ${nextCombo}` : "";
+  const s = t.start;
+  const comboText = room.features.comboEnabled ? ` · ${s.comboGoesTo(nextCombo)}` : "";
   const { timer } = room;
-  if (timer.phase === "idle") return `Starts round 1 for the room${comboText}`;
-  if (timer.phase === "focus")
-    return `${formatCountdown(timer.phaseEndsAt - now)} left in round ${timer.round}${comboText}`;
-  return `On break · next round in ${formatCountdown(timer.phaseEndsAt - now)}${comboText}`;
+  const left = formatCountdown(timer.phaseEndsAt - now);
+  if (timer.phase === "idle") return s.startsRound1 + comboText;
+  if (timer.phase === "focus") return s.leftInRound(left, timer.round) + comboText;
+  return s.onBreakNextIn(left) + comboText;
 }
 
 /** "What are you working on?" Now: goals, privacy, and which timer. Later: scheduled sessions. */
@@ -86,9 +88,9 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
 
   return (
     <Sheet labelledBy="start-title" onClose={onClose}>
-      <h1 id="start-title">What are you working on?</h1>
-      <div ref={whenRef} className="segmented" role="group" aria-label="When">
-        {["Now", "Later"].map((label, i) => (
+      <h1 id="start-title">{t.start.title}</h1>
+      <div ref={whenRef} className="segmented" role="group" aria-label={t.start.when}>
+        {[t.start.now, t.start.later].map((label, i) => (
           <button
             key={label}
             type="button"
@@ -106,13 +108,13 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
           {slots > 0 && (
             <div className="field">
               <label htmlFor="goal-0" className="field-label">
-                Goals for this session
+                {t.start.goalsForSession}
               </label>
               {goals.map((value, i) => (
                 <div key={i}>
                   {i > 0 && (
                     <label htmlFor={`goal-${i}`} className="visually-hidden">
-                      Another goal
+                      {t.start.anotherGoal}
                     </label>
                   )}
                   <input
@@ -121,9 +123,7 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                     style={{ minHeight: 48, fontSize: 16 }}
                     value={value}
                     maxLength={LIMITS.goalTextMaxLength}
-                    placeholder={
-                      i === 0 ? "e.g. Make 20 flashcards" : "Add another goal (optional)"
-                    }
+                    placeholder={i === 0 ? t.start.goalPlaceholder : t.start.anotherPlaceholder}
                     data-autofocus={i === 0 && props.focusGoal ? true : undefined}
                     onChange={(e) =>
                       setGoals((list) => list.map((g, j) => (j === i ? e.target.value : g)))
@@ -131,29 +131,20 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                   />
                 </div>
               ))}
-              {openGoals > 0 && (
-                <div className="tiny dim">
-                  You already have {openGoals} open {openGoals === 1 ? "goal" : "goals"}. They stay
-                  on your list.
-                </div>
-              )}
+              {openGoals > 0 && <div className="tiny dim">{t.start.alreadyOpen(openGoals)}</div>}
             </div>
           )}
 
           <div className="setting-row">
             <div>
-              <div style={{ fontWeight: 700 }}>Keep my goals private</div>
-              <div className="hint">Others will see "Focusing"</div>
+              <div style={{ fontWeight: 700 }}>{t.start.keepPrivate}</div>
+              <div className="hint">{t.start.othersSee}</div>
             </div>
-            <Toggle
-              label="Keep my goals private"
-              checked={goalsPrivate}
-              onChange={setGoalsPrivate}
-            />
+            <Toggle label={t.start.keepPrivate} checked={goalsPrivate} onChange={setGoalsPrivate} />
           </div>
 
-          <div ref={timerRef} className="field" role="radiogroup" aria-label="Timer">
-            <div className="field-label">Timer</div>
+          <div ref={timerRef} className="field" role="radiogroup" aria-label={t.start.timer}>
+            <div className="field-label">{t.start.timer}</div>
             <button
               type="button"
               role="radio"
@@ -166,7 +157,7 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                 stroke={mode === "room" ? "var(--amber-strong)" : "var(--text-muted)"}
               />
               <span style={{ flex: 1 }}>
-                <span className="choice-title">Join the room timer</span>
+                <span className="choice-title">{t.start.joinRoom}</span>
                 <span className="choice-sub">{roomHint(room, now)}</span>
               </span>
             </button>
@@ -182,8 +173,8 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                 stroke={mode === "solo" ? "var(--amber-strong)" : "var(--text-muted)"}
               />
               <span style={{ flex: 1 }}>
-                <span className="choice-title">Solo timer</span>
-                <span className="choice-sub">Pick your own length. Still shows on the board.</span>
+                <span className="choice-title">{t.start.solo}</span>
+                <span className="choice-sub">{t.start.soloSub}</span>
               </span>
             </button>
             <button
@@ -198,26 +189,29 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                 stroke={mode === "table" ? "var(--amber-strong)" : "var(--text-muted)"}
               />
               <span style={{ flex: 1 }}>
-                <span className="choice-title">Start a new table</span>
-                <span className="choice-sub">
-                  A smaller group with its own timer. It still counts toward the room combo.
-                </span>
+                <span className="choice-title">{t.start.newTable}</span>
+                <span className="choice-sub">{t.start.newTableSub}</span>
               </span>
             </button>
             {mode === "table" && (
               <>
                 <label htmlFor="table-name" className="visually-hidden">
-                  Table name
+                  {t.start.tableName}
                 </label>
                 <input
                   id="table-name"
                   className="input"
                   value={tableName}
                   maxLength={LIMITS.tableNameMaxLength}
-                  placeholder="Table name, e.g. Calc II"
+                  placeholder={t.start.tablePlaceholder}
                   onChange={(e) => setTableName(e.target.value)}
                 />
-                <div ref={tableRef} className="minutes" role="radiogroup" aria-label="Table timer">
+                <div
+                  ref={tableRef}
+                  className="minutes"
+                  role="radiogroup"
+                  aria-label={t.start.tableTimer}
+                >
                   {(["25-5", "50-10"] as const).map((key) => (
                     <button
                       key={key}
@@ -237,7 +231,7 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                 ref={soloRef}
                 className="minutes"
                 role="radiogroup"
-                aria-label="Solo timer length"
+                aria-label={t.start.soloLength}
               >
                 {SOLO_LENGTHS.map((m) => (
                   <button
@@ -250,7 +244,7 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                       setCustom(null);
                     }}
                   >
-                    {m} min
+                    {t.start.min(m)}
                   </button>
                 ))}
                 <button
@@ -259,13 +253,13 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                   aria-checked={custom !== null}
                   onClick={() => setCustom((c) => c ?? String(preset))}
                 >
-                  Custom
+                  {t.start.custom}
                 </button>
               </div>
             )}
             {mode === "solo" && custom !== null && (
               <div className="custom-minutes">
-                <label htmlFor="custom-minutes">Minutes</label>
+                <label htmlFor="custom-minutes">{t.start.minutes}</label>
                 <input
                   id="custom-minutes"
                   type="number"
@@ -278,7 +272,7 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
                   aria-describedby="custom-minutes-hint"
                 />
                 <span id="custom-minutes-hint" className="choice-sub">
-                  {LIMITS.soloMinMinutes} to {LIMITS.soloMaxMinutes} minutes
+                  {t.start.range(LIMITS.soloMinMinutes, LIMITS.soloMaxMinutes)}
                 </span>
               </div>
             )}
@@ -293,7 +287,7 @@ export function StartSessionSheet(props: StartSessionSheetProps) {
               (mode === "table" && tableName.trim() === "")
             }
           >
-            Start focusing
+            {t.room.startFocusing}
           </button>
         </form>
       )}

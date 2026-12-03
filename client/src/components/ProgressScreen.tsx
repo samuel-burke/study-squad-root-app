@@ -1,4 +1,4 @@
-import { formatHours, tierFor, type ProgressDto, type QuestDto } from "@studyroom/core";
+import { tierFor, type ProgressDto, type QuestDto } from "@studyroom/core";
 import { useEffect, useRef, useState } from "react";
 import { toGatewayError, type StudyRoomGateway } from "../api/gateway";
 import { freezeDays, heatLevel, percent } from "../lib/view";
@@ -7,9 +7,13 @@ import { BadgeShelf, CardStylePicker } from "./BadgeShelf";
 import { BackIcon, FlameIcon } from "./Icons";
 import { XpBar } from "./SessionPanel";
 import { WeeklyLeaderboard } from "./WeeklyLeaderboard";
+import { hours, locale, questTitle, t } from "../i18n";
 
-/** Heatmap rows are Monday-to-Sunday weeks, ending with this week. */
-const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+/** Heatmap rows are Monday-to-Sunday weeks, ending with this week. 2024-01-01 was a Monday. */
+const weekdayLetters = () =>
+  Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: "narrow" }),
+  );
 
 /** The leaderboard first, then level, streak with freeze status, a five-week heatmap, weekly quests, badges and card style. */
 export function ProgressScreen({
@@ -85,16 +89,16 @@ export function ProgressScreen({
         <button
           type="button"
           className="icon-btn ghost"
-          aria-label="Back to the room"
+          aria-label={t.progress.back}
           onClick={onBack}
           style={{ marginLeft: -8 }}
         >
           <BackIcon size={20} />
         </button>
-        <h1 style={{ fontSize: 20 }}>Your progress</h1>
+        <h1 style={{ fontSize: 20 }}>{t.room.progress}</h1>
       </header>
 
-      {!ready && <div className="muted">Loading…</div>}
+      {!ready && <div className="muted">{t.progress.loading}</div>}
 
       {/* The race comes first. Mounted from the start so it loads alongside the stats,
           but kept out of sight until both are in. */}
@@ -120,7 +124,7 @@ export function ProgressScreen({
               style={{ flexDirection: "row", alignItems: "center", gap: 14 }}
             >
               <div className="level-badge" aria-hidden="true">
-                <small>LEVEL</small>
+                <small>{t.progress.levelCaps}</small>
                 <strong>{progress.me.level}</strong>
               </div>
               <div style={{ flex: 1 }}>
@@ -129,33 +133,33 @@ export function ProgressScreen({
             </section>
           )}
 
-          <section className="card" aria-label="Streak">
+          <section className="card" aria-label={t.progress.streak}>
             <div className="row-between">
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <FlameIcon size={20} stroke="var(--flame)" />
                 <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700 }}>
-                  {progress.me.streak} day streak
+                  {t.board.streak(progress.me.streak)}
                 </span>
               </div>
               {/* Nothing to protect at 0, so no freeze status either. */}
               {freezesEnabled && progress.me.streak > 0 && (
                 <span className="freeze-chip">
-                  {progress.me.freezeAvailable ? "1 freeze left" : "Freeze used this week"}
+                  {progress.me.freezeAvailable ? t.progress.freezeLeft : t.progress.freezeUsed}
                 </span>
               )}
             </div>
             <TierLine minutes={progress.me.lifetimeFocusMinutes} />
             <div className="heatmap heat-weekdays" aria-hidden="true">
-              {WEEKDAY_LETTERS.map((letter, i) => (
+              {weekdayLetters().map((letter, i) => (
                 <span key={i}>{letter}</span>
               ))}
             </div>
-            <ol ref={heatRef} className="heatmap" aria-label="Focus time, last 5 weeks">
+            <ol ref={heatRef} className="heatmap" aria-label={t.progress.heatmap}>
               {progress.days.map((d, i) => {
                 const isFrozen = frozen.has(d.day);
                 // A freeze covers the day, even if some unfinished focus time is on it.
                 const missed = !isFrozen && !d.counted && d.focusMinutes > 0;
-                const label = `${d.day}: ${isFrozen ? "covered by a freeze" : formatHours(d.focusMinutes)}${missed ? ", no finished session" : ""}`;
+                const label = `${d.day}: ${isFrozen ? t.progress.coveredByFreeze : hours(d.focusMinutes)}${missed ? `, ${t.progress.noFinished}` : ""}`;
                 return (
                   <li
                     key={d.day}
@@ -179,11 +183,11 @@ export function ProgressScreen({
             </ol>
             <div className="row-between tiny dim">
               <span>
-                Last 5 weeks
+                {t.progress.last5Weeks}
                 {frozen.size > 0 && (
                   <>
                     {" · "}
-                    <span className="heat-key" aria-hidden="true" /> freeze
+                    <span className="heat-key" aria-hidden="true" /> {t.progress.freeze}
                   </>
                 )}
                 {progress.days.some(
@@ -191,16 +195,20 @@ export function ProgressScreen({
                 ) && (
                   <>
                     {" · "}
-                    <span className="heat-key heat-key-missed" aria-hidden="true" /> didn't count
+                    <span className="heat-key heat-key-missed" aria-hidden="true" />{" "}
+                    {t.progress.didntCount}
                   </>
                 )}
               </span>
-              <span>{formatHours(progress.totalFocusMinutes)} total</span>
+              <span>{t.progress.total(hours(progress.totalFocusMinutes))}</span>
             </div>
             {!progress.days.at(-1)?.counted && (
               <p className="streak-hint">
-                Finish a solo timer or stay to the end of a room round today to{" "}
-                <strong>{progress.me.streak > 0 ? "keep your streak" : "start a streak"}</strong>.
+                {t.progress.streakHint}{" "}
+                <strong>
+                  {progress.me.streak > 0 ? t.progress.keepStreak : t.progress.startStreak}
+                </strong>
+                {t.progress.streakHintEnd}
               </p>
             )}
           </section>
@@ -229,24 +237,24 @@ export function ProgressScreen({
 }
 
 const questAmount = (quest: QuestDto, value: number) =>
-  quest.unit === "minutes" ? formatHours(value) : String(value);
+  quest.unit === "minutes" ? hours(value) : String(value);
 
 function WeeklyQuests({ quests }: { quests: QuestDto[] }) {
   return (
-    <section className="card" aria-label="Weekly quests">
+    <section className="card" aria-label={t.progress.quests}>
       <div className="row-between">
-        <h2 style={{ fontSize: 16 }}>Weekly quests</h2>
-        <span className="tiny dim">Resets Monday</span>
+        <h2 style={{ fontSize: 16 }}>{t.progress.quests}</h2>
+        <span className="tiny dim">{t.progress.resetsMonday}</span>
       </div>
       <ul className="quests">
         {quests.map((quest) => (
           <li key={quest.id} className="quest" data-done={quest.done}>
             <div className="row-between small">
-              <span>{quest.title}</span>
+              <span>{questTitle(quest)}</span>
               <span className="muted tabular">
                 {questAmount(quest, quest.progress)} / {questAmount(quest, quest.target)}
                 {quest.done ? (
-                  <strong className="quest-reward"> · Done</strong>
+                  <strong className="quest-reward"> · {t.common.done}</strong>
                 ) : (
                   quest.xp > 0 && <strong className="quest-reward"> · +{quest.xp} XP</strong>
                 )}
@@ -255,7 +263,7 @@ function WeeklyQuests({ quests }: { quests: QuestDto[] }) {
             <div
               className="bar"
               role="progressbar"
-              aria-label={quest.title}
+              aria-label={questTitle(quest)}
               aria-valuemin={0}
               aria-valuemax={quest.target}
               aria-valuenow={quest.progress}
@@ -282,22 +290,16 @@ function DeleteMyData({ onDelete, onDone }: { onDelete(): Promise<boolean>; onDo
   }
 
   return (
-    <section className="card" aria-label="Your data">
-      <h2 style={{ fontSize: 16 }}>Your data</h2>
-      <div className="small muted">
-        Study Squad keeps your goals, sessions, XP and streak so your progress is here next time.
-        You can erase all of it at any time.
-      </div>
+    <section className="card" aria-label={t.progress.yourData}>
+      <h2 style={{ fontSize: 16 }}>{t.progress.yourData}</h2>
+      <div className="small muted">{t.progress.dataHint}</div>
       {confirming ? (
         <div
           role="alertdialog"
-          aria-label="Confirm delete"
+          aria-label={t.progress.confirmDelete}
           style={{ display: "flex", flexDirection: "column", gap: 10 }}
         >
-          <div className="small">
-            This erases your goals, session history, XP, level, streak and badges for this
-            community. It can&apos;t be undone.
-          </div>
+          <div className="small">{t.progress.deleteWarning}</div>
           <div style={{ display: "flex", gap: 8 }}>
             <button
               type="button"
@@ -306,7 +308,7 @@ function DeleteMyData({ onDelete, onDone }: { onDelete(): Promise<boolean>; onDo
               disabled={busy}
               onClick={() => void erase()}
             >
-              Delete everything
+              {t.progress.deleteEverything}
             </button>
             <button
               type="button"
@@ -315,13 +317,13 @@ function DeleteMyData({ onDelete, onDone }: { onDelete(): Promise<boolean>; onDo
               disabled={busy}
               onClick={() => setConfirming(false)}
             >
-              Cancel
+              {t.common.cancel}
             </button>
           </div>
         </div>
       ) : (
         <button type="button" className="btn btn-quiet" onClick={() => setConfirming(true)}>
-          Delete my data
+          {t.progress.deleteMyData}
         </button>
       )}
     </section>
@@ -333,8 +335,9 @@ function TierLine({ minutes }: { minutes: number }) {
   const { tier, next } = tierFor(minutes);
   return (
     <p className="tier-line">
-      <strong>{tier.name}</strong> · {formatHours(minutes)} focused
-      {next ? ` · ${formatHours(next.hours * 60 - minutes)} to ${next.name}` : " · top tier"}
+      <strong>{tier.name}</strong> · {t.progress.focused(hours(minutes))}
+      {" · "}
+      {next ? t.progress.toNext(hours(next.hours * 60 - minutes), next.name) : t.progress.topTier}
     </p>
   );
 }

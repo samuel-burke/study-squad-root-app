@@ -8,6 +8,7 @@ import {
 } from "@studyroom/core";
 import type { Profile } from "../api/gateway";
 import type { ReceivedHighFive } from "../state/roomState";
+import { challengeText, t } from "../i18n";
 
 export function onBreak(status: MemberCardDto["status"]): boolean {
   return status === "roomBreak" || status === "soloBreak";
@@ -65,27 +66,23 @@ export function BreakChallengeCard({
   const others = room.members.filter((m) => m.userId !== me.userId && onBreak(m.status));
 
   return (
-    <section className="break-challenge" aria-label="Break challenge" data-done={done}>
-      <div className="eyebrow break-challenge-eyebrow">Break challenge</div>
+    <section className="break-challenge" aria-label={t.breakFun.challenge} data-done={done}>
+      <div className="eyebrow break-challenge-eyebrow">{t.breakFun.challenge}</div>
       <div className="break-challenge-body">
-        <div className="break-challenge-text">{mine.challenge}</div>
+        <div className="break-challenge-text">{challengeText(mine.challenge)}</div>
         {done ? (
           <span className="break-challenge-done" role="status">
-            ✓ Done
+            ✓ {t.common.done}
           </span>
         ) : (
           <button type="button" className="btn btn-teal" disabled={busy} onClick={onDone}>
-            Done
+            {t.common.done}
           </button>
         )}
       </div>
       <div className="break-challenge-foot">
-        {together.length > 1 && (
-          <span>
-            {doneCount} of {together.length} done
-          </span>
-        )}
-        {others.length > 0 && <span>Tap 👋 on a teammate to high-five them</span>}
+        {together.length > 1 && <span>{t.breakFun.doneCount(doneCount, together.length)}</span>}
+        {others.length > 0 && <span>{t.breakFun.tapToHighFive}</span>}
       </div>
     </section>
   );
@@ -112,7 +109,7 @@ export function HighFiveButtons({
           type="button"
           className="high-five-btn"
           disabled={busy}
-          aria-label={`Send ${name} ${emoji === "🔥" ? "a fire" : "a high-five"}`}
+          aria-label={emoji === "🔥" ? t.breakFun.sendFire(name) : t.breakFun.sendHighFive(name)}
           onClick={() => onSend(emoji)}
         >
           {emoji}
@@ -127,7 +124,7 @@ export function BreakMarks({ member }: { member: MemberCardDto }) {
   if (!onBreak(member.status) || !member.challengeDone) return null;
   return (
     <span className="break-marks">
-      <span className="break-mark" role="img" aria-label="Did the break challenge">
+      <span className="break-mark" role="img" aria-label={t.breakFun.didChallenge}>
         ✓
       </span>
     </span>
@@ -151,10 +148,10 @@ export function HighFiveFloats({
             {h.emoji}
           </span>
           <span className="high-five-float-name">
-            {profiles.get(h.fromUserId)?.name ?? "Someone"}
+            {profiles.get(h.fromUserId)?.name ?? t.breakFun.someone}
             <span className="visually-hidden">
               {" "}
-              sent you {h.emoji === "🔥" ? "a fire" : "a high-five"}
+              {h.emoji === "🔥" ? t.breakFun.sentFire : t.breakFun.sentHighFive}
             </span>
           </span>
         </div>

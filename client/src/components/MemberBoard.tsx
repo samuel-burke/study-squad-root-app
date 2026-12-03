@@ -14,6 +14,7 @@ import { BreakMarks, HighFiveButtons, onBreak } from "./BreakFun";
 import { BadgeMedal } from "./BadgeMedal";
 import { FlameIcon, LockIcon } from "./Icons";
 import { InVoiceMark } from "./VoiceButton";
+import { badgeName, t } from "../i18n";
 
 interface BoardProps {
   members: MemberCardDto[];
@@ -90,7 +91,7 @@ export function OpenProfileButton({
     <button
       type="button"
       className="open-profile"
-      aria-label={you ? "View your profile" : `View ${name}'s profile`}
+      aria-label={you ? t.board.viewYourProfile : t.board.viewProfile(name)}
       onClick={onOpen}
     />
   );
@@ -120,9 +121,9 @@ function FeaturedBadge({ ids }: { ids: string[] }) {
   return (
     <span
       className="featured-badge"
-      title={badge.name}
+      title={badgeName(badge)}
       role="img"
-      aria-label={`Badge: ${badge.name}`}
+      aria-label={t.board.badge(badgeName(badge))}
     >
       <BadgeMedal badge={badge} size={20} />
     </span>
@@ -143,7 +144,7 @@ function memberStatus(
   const solo = member.status === "soloFocus" || member.status === "soloBreak";
   return {
     ...chip,
-    label: solo && !you ? "Solo" : chip.label,
+    label: solo && !you ? t.view.solo : chip.label,
     show: solo && you,
   };
 }
@@ -162,8 +163,8 @@ interface MemberProps {
 
 function MemberCard({ member, profile, you, voice, now, tables, onOpen, highFive }: MemberProps) {
   const chip = memberStatus(member, you, now, tables);
-  const name = profile?.name ?? (you ? "You" : "Member");
-  const label = `${name}, ${chip.label}${voice ? ", in voice" : ""}`;
+  const name = profile?.name ?? (you ? t.common.you : t.board.member);
+  const label = `${name}, ${chip.label}${voice ? `, ${t.board.inVoice}` : ""}`;
   const goal = goalText(member);
   return (
     <li className="member-card" data-you={you} data-style={member.cardStyle} aria-label={label}>
@@ -173,12 +174,12 @@ function MemberCard({ member, profile, you, voice, now, tables, onOpen, highFive
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="member-name">
             <span className="name">{name}</span>
-            <span className="level-chip">Lv {member.level}</span>
+            <span className="level-chip">{t.board.lv(member.level)}</span>
             {voice && <InVoiceMark />}
           </div>
           <div className="streak-line">
             <FlameIcon size={13} stroke="var(--flame)" />
-            {member.streak} day streak
+            {t.board.streak(member.streak)}
           </div>
         </div>
       </div>
@@ -189,7 +190,7 @@ function MemberCard({ member, profile, you, voice, now, tables, onOpen, highFive
       ) : (
         <div className="member-goal private">
           {member.goalPrivate && <LockIcon size={14} />}
-          Focusing
+          {t.board.focusing}
         </div>
       )}
       {chip.show && (
@@ -210,9 +211,10 @@ function MemberCard({ member, profile, you, voice, now, tables, onOpen, highFive
 
 function MemberRow({ member, profile, you, voice, now, tables, onOpen, highFive }: MemberProps) {
   const chip = memberStatus(member, you, now, tables);
-  const name = profile?.name ?? (you ? "You" : "Member");
-  const label = `${name}, ${chip.label}${voice ? ", in voice" : ""}`;
-  const goal = goalText(member) ?? (member.goalPrivate ? "Focusing (private)" : "Focusing");
+  const name = profile?.name ?? (you ? t.common.you : t.board.member);
+  const label = `${name}, ${chip.label}${voice ? `, ${t.board.inVoice}` : ""}`;
+  const goal =
+    goalText(member) ?? (member.goalPrivate ? t.board.focusingPrivate : t.board.focusing);
   const time = rowTime(member, now, tables);
   return (
     <li className="member-row" data-style={member.cardStyle} aria-label={label}>
@@ -304,7 +306,7 @@ export function MemberBoard({
                   </span>
                   <span style={{ flex: 1 }} />
                   {mine ? (
-                    <span className="table-you">Your table</span>
+                    <span className="table-you">{t.board.yourTable}</span>
                   ) : (
                     onJoinTable && (
                       <button
@@ -313,7 +315,7 @@ export function MemberBoard({
                         onClick={() => onJoinTable(table.id)}
                         disabled={busy}
                       >
-                        Sit here
+                        {t.board.sitHere}
                       </button>
                     )
                   )}
@@ -323,10 +325,10 @@ export function MemberBoard({
             );
           })}
         {solo.length > 0 && (
-          <section className="table-section" aria-label="Solo timers">
+          <section className="table-section" aria-label={t.board.soloTimers}>
             <div className="table-head">
-              <h3>Solo</h3>
-              <span className="small muted">Own timer, not in the combo</span>
+              <h3>{t.view.solo}</h3>
+              <span className="small muted">{t.board.soloHint}</span>
             </div>
             {list(solo)}
           </section>
@@ -338,13 +340,13 @@ export function MemberBoard({
   return (
     <section
       ref={boardRef}
-      aria-label="Who is in the room"
+      aria-label={t.board.whoIsHere}
       className={compact ? "mobile-board" : undefined}
       style={compact ? undefined : { display: "flex", flexDirection: "column", gap: 14 }}
     >
       <div className="board-head">
-        <h2>Focusing now · {focusing}</h2>
-        {!compact && onBreak > 0 && <div className="small muted">{onBreak} on break</div>}
+        <h2>{t.board.focusingNow(focusing)}</h2>
+        {!compact && onBreak > 0 && <div className="small muted">{t.board.onBreak(onBreak)}</div>}
       </div>
       {body}
     </section>
@@ -352,9 +354,5 @@ export function MemberBoard({
 }
 
 function EmptyBoard() {
-  return (
-    <div className="empty-board">
-      The room is quiet. Start a timer and you'll be the first card on the board.
-    </div>
-  );
+  return <div className="empty-board">{t.board.empty}</div>;
 }

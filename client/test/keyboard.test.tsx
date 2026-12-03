@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHarness, MINUTE } from "../../core/test/helpers";
 import { DemoGateway } from "../src/api/demoGateway";
 import { App } from "../src/App";
-import { SHORTCUT_GROUPS } from "../src/lib/shortcuts";
+import { shortcutGroups } from "../src/lib/shortcuts";
 import { useArrowKeys } from "../src/state/useArrowKeys";
 
 async function renderApp(options: Partial<Parameters<typeof DemoGateway.create>[0]> = {}) {
@@ -25,7 +25,7 @@ describe("keyboard shortcuts", () => {
     const { user } = await renderApp();
     await user.keyboard("?");
     const sheet = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
-    for (const group of SHORTCUT_GROUPS) {
+    for (const group of shortcutGroups()) {
       const section = within(sheet).getByRole("region", { name: group.title });
       for (const [label] of group.rows) expect(section).toHaveTextContent(label);
     }

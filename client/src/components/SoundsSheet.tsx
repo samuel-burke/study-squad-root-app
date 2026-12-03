@@ -18,14 +18,15 @@ import {
 } from "./Icons";
 import { Sheet } from "./Sheet";
 import { Toggle } from "./Toggle";
+import { t } from "../i18n";
 
-const AMBIENCES: [Ambience, string, ReactNode][] = [
-  ["off", "Off", <OffIcon key="off" size={20} />],
-  ["rain", "Rain", <RainIcon key="rain" size={20} />],
-  ["storm", "Storm", <StormIcon key="storm" size={20} />],
-  ["cafe", "Café", <CafeIcon key="cafe" size={20} />],
-  ["fireplace", "Fireplace", <FireIcon key="fire" size={20} />],
-  ["forest", "Forest", <ForestIcon key="forest" size={20} />],
+const AMBIENCES: [Ambience, ReactNode][] = [
+  ["off", <OffIcon key="off" size={20} />],
+  ["rain", <RainIcon key="rain" size={20} />],
+  ["storm", <StormIcon key="storm" size={20} />],
+  ["cafe", <CafeIcon key="cafe" size={20} />],
+  ["fireplace", <FireIcon key="fire" size={20} />],
+  ["forest", <ForestIcon key="forest" size={20} />],
 ];
 
 const SHORT_LIST = 5;
@@ -57,8 +58,8 @@ export function SoundsSheet({
   const ambience = (
     <section className="sounds-col" aria-labelledby="ambience-title">
       <div className="row-between">
-        <h2 id="ambience-title">Ambience</h2>
-        <span className="tiny dim">Plays under the music</span>
+        <h2 id="ambience-title">{t.sounds.ambience}</h2>
+        <span className="tiny dim">{t.sounds.underMusic}</span>
       </div>
       <div
         ref={ambienceRef}
@@ -66,7 +67,7 @@ export function SoundsSheet({
         role="group"
         aria-labelledby="ambience-title"
       >
-        {AMBIENCES.map(([id, name, icon]) => (
+        {AMBIENCES.map(([id, icon]) => (
           <button
             key={id}
             type="button"
@@ -75,12 +76,12 @@ export function SoundsSheet({
             onClick={() => update({ ambience: id })}
           >
             {icon}
-            {name}
+            {t.sounds.ambiences[id]}
           </button>
         ))}
       </div>
       <Volume
-        label="Ambience"
+        label={t.sounds.ambience}
         value={settings.ambienceVolume}
         onChange={(v) => update({ ambienceVolume: v })}
       />
@@ -89,7 +90,7 @@ export function SoundsSheet({
 
   return (
     <Sheet labelledBy="sounds-title" onClose={onClose} className={wide ? "sheet-wide" : ""}>
-      <h1 id="sounds-title">Sounds</h1>
+      <h1 id="sounds-title">{t.room.sounds}</h1>
       {wide ? (
         <div className="sounds-cols">
           {music}
@@ -105,24 +106,24 @@ export function SoundsSheet({
       <hr className="divider" />
       <div className="setting-row">
         <div>
-          <div style={{ fontWeight: 700 }}>Pause on breaks</div>
-          <div className="hint">Music and ambience fade out when a break starts</div>
+          <div style={{ fontWeight: 700 }}>{t.sounds.pauseOnBreaks}</div>
+          <div className="hint">{t.sounds.pauseHint}</div>
         </div>
         <Toggle
-          label="Pause on breaks"
+          label={t.sounds.pauseOnBreaks}
           checked={settings.pauseOnBreaks}
           onChange={(on) => update({ pauseOnBreaks: on })}
         />
       </div>
       <div className="setting-row">
         <div>
-          <div style={{ fontWeight: 700 }}>Sound effects</div>
-          <div className="hint">Chimes, countdown ticks and badge fanfares</div>
+          <div style={{ fontWeight: 700 }}>{t.sounds.effects}</div>
+          <div className="hint">{t.sounds.effectsHint}</div>
         </div>
-        <Toggle label="Sound effects" checked={effectsOn} onChange={onEffects} />
+        <Toggle label={t.sounds.effects} checked={effectsOn} onChange={onEffects} />
       </div>
       <button type="button" className="btn" onClick={onClose}>
-        Done
+        {t.common.done}
       </button>
     </Sheet>
   );
@@ -135,7 +136,7 @@ function Music({ sounds }: { sounds: Sounds }) {
   const tracksRef = useRef<HTMLOListElement>(null);
   useArrowKeys(genreRef, { pick: true });
   useArrowKeys(tracksRef);
-  const genres = ["All", ...new Set(tracks.map((t) => t.genre))];
+  const genres = ["All", ...new Set(tracks.map((tr) => tr.genre))];
   const shown = showAll ? queue : queue.slice(0, SHORT_LIST);
   const duration = progress.duration || track?.seconds || 0;
   const elapsed = playing || progress.seconds ? progress.seconds : 0;
@@ -143,8 +144,8 @@ function Music({ sounds }: { sounds: Sounds }) {
   return (
     <section className="sounds-col" aria-labelledby="music-title">
       <div className="row-between">
-        <h2 id="music-title">Music</h2>
-        <span className="tiny dim">{tracks.length} tracks · all free to use</span>
+        <h2 id="music-title">{t.sounds.music}</h2>
+        <span className="tiny dim">{t.sounds.trackCount(tracks.length)}</span>
       </div>
       {track && (
         <>
@@ -160,7 +161,7 @@ function Music({ sounds }: { sounds: Sounds }) {
               <div
                 className="np-bar"
                 role="progressbar"
-                aria-label="Track progress"
+                aria-label={t.sounds.trackProgress}
                 aria-valuemin={0}
                 aria-valuemax={Math.round(duration)}
                 aria-valuenow={Math.round(elapsed)}
@@ -177,7 +178,7 @@ function Music({ sounds }: { sounds: Sounds }) {
             <button
               type="button"
               className="player-btn"
-              aria-label="Shuffle"
+              aria-label={t.sounds.shuffle}
               aria-pressed={settings.shuffle}
               onClick={() => update({ shuffle: !settings.shuffle })}
             >
@@ -186,7 +187,7 @@ function Music({ sounds }: { sounds: Sounds }) {
             <button
               type="button"
               className="player-btn"
-              aria-label="Previous track"
+              aria-label={t.sounds.previous}
               onClick={() => sounds.skip(-1)}
             >
               <PrevIcon size={20} />
@@ -194,7 +195,7 @@ function Music({ sounds }: { sounds: Sounds }) {
             <button
               type="button"
               className="player-btn play"
-              aria-label={playing ? "Pause music" : "Play music"}
+              aria-label={playing ? t.sounds.pause : t.sounds.play}
               onClick={sounds.togglePlay}
             >
               {playing ? <PauseIcon size={24} /> : <PlayIcon size={24} />}
@@ -202,7 +203,7 @@ function Music({ sounds }: { sounds: Sounds }) {
             <button
               type="button"
               className="player-btn"
-              aria-label="Next track"
+              aria-label={t.sounds.next}
               onClick={() => sounds.skip(1)}
             >
               <NextIcon size={20} />
@@ -210,7 +211,7 @@ function Music({ sounds }: { sounds: Sounds }) {
             <span className="player-btn" aria-hidden="true" />
           </div>
           {genres.length > 2 && (
-            <div ref={genreRef} className="genre-chips" role="group" aria-label="Genre">
+            <div ref={genreRef} className="genre-chips" role="group" aria-label={t.sounds.genre}>
               {genres.map((g) => (
                 <button
                   key={g}
@@ -219,41 +220,41 @@ function Music({ sounds }: { sounds: Sounds }) {
                   aria-pressed={settings.genre === g}
                   onClick={() => update({ genre: g })}
                 >
-                  {g}
+                  {t.sounds.genres[g] ?? g}
                 </button>
               ))}
             </div>
           )}
-          <ol ref={tracksRef} className="track-list" aria-label="Tracks">
-            {shown.map((t, i) => (
-              <li key={t.id}>
+          <ol ref={tracksRef} className="track-list" aria-label={t.sounds.tracks}>
+            {shown.map((tr, i) => (
+              <li key={tr.id}>
                 <button
                   type="button"
                   className="track-row"
-                  aria-current={t.id === track.id ? "true" : undefined}
-                  onClick={() => sounds.playTrack(t.id)}
+                  aria-current={tr.id === track.id ? "true" : undefined}
+                  onClick={() => sounds.playTrack(tr.id)}
                 >
                   <span className="track-n">
-                    {t.id === track.id ? <MusicIcon size={14} /> : i + 1}
+                    {tr.id === track.id ? <MusicIcon size={14} /> : i + 1}
                   </span>
                   <span style={{ minWidth: 0 }}>
-                    <span className="track-title">{t.title}</span>
-                    <span className="tiny muted">{t.artist}</span>
+                    <span className="track-title">{tr.title}</span>
+                    <span className="tiny muted">{tr.artist}</span>
                   </span>
-                  <span className="tiny dim tabular">{clock(t.seconds)}</span>
+                  <span className="tiny dim tabular">{clock(tr.seconds)}</span>
                 </button>
               </li>
             ))}
           </ol>
           {queue.length > SHORT_LIST && (
             <button type="button" className="btn btn-quiet" onClick={() => setShowAll(!showAll)}>
-              {showAll ? "Show fewer" : `Show all ${queue.length} tracks`}
+              {showAll ? t.sounds.showFewer : t.sounds.showAll(queue.length)}
             </button>
           )}
         </>
       )}
       <Volume
-        label="Music"
+        label={t.sounds.music}
         value={settings.musicVolume}
         onChange={(v) => update({ musicVolume: v })}
       />
@@ -279,7 +280,7 @@ function Volume({
         max={100}
         step={5}
         value={value}
-        aria-label={`${label} volume`}
+        aria-label={t.sounds.volume(label)}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       <span className="small tabular">{value}%</span>
@@ -292,11 +293,9 @@ export function MiniPlayer({ sounds }: { sounds: Sounds }) {
   const { track, playing, settings } = sounds;
   if (!track || !playing) return null;
   const withAmbience =
-    settings.ambience !== "off"
-      ? ` · with ${AMBIENCES.find(([id]) => id === settings.ambience)![1]}`
-      : "";
+    settings.ambience !== "off" ? ` · ${t.sounds.with(t.sounds.ambiences[settings.ambience])}` : "";
   return (
-    <div className="mini-player" role="region" aria-label="Now playing">
+    <div className="mini-player" role="region" aria-label={t.sounds.nowPlaying}>
       <div className="track-art small" aria-hidden="true">
         <MusicIcon size={18} />
       </div>
@@ -310,7 +309,7 @@ export function MiniPlayer({ sounds }: { sounds: Sounds }) {
       <button
         type="button"
         className="player-btn"
-        aria-label="Pause music"
+        aria-label={t.sounds.pause}
         onClick={sounds.togglePlay}
       >
         <PauseIcon size={20} />
@@ -318,7 +317,7 @@ export function MiniPlayer({ sounds }: { sounds: Sounds }) {
       <button
         type="button"
         className="player-btn"
-        aria-label="Next track"
+        aria-label={t.sounds.next}
         onClick={() => sounds.skip(1)}
       >
         <NextIcon size={20} />

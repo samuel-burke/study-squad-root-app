@@ -34,7 +34,7 @@ A few things Study Squad **uses but doesn't save**:
 - Whether you have Study Squad open right now, to show who's in the room.
 - Whether you're in the community voice channel an admin picked, to show headphones on your card. Study Squad never hears or records the call itself.
 - Messages in channels Study Squad can see, only to spot the developer's test commands (messages that start with `!`, from the developer's own account). Study Squad never saves, logs or answers anyone else's messages.
-- Your sound settings: whether sounds are muted, and the music, ambience and volumes you picked in **Sounds**. These are saved only on your own device, in your browser.
+- Your sound settings: whether sounds are muted, and the music, ambience and volumes you picked in **Sounds**, and the language you picked under **Your language**. These are saved only on your own device, in your browser.
 
 Each community's Study Squad data lives in that community's own app storage, hosted by Root. Communities never see each other's data.
 

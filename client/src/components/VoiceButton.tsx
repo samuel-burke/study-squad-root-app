@@ -2,6 +2,7 @@ import type { VoiceDto } from "@studyroom/core";
 import { useState } from "react";
 import { HeadphonesIcon } from "./Icons";
 import { Sheet } from "./Sheet";
+import { t } from "../i18n";
 
 /**
  * Opens the admin's voice channel in Root, so people can talk while they
@@ -14,13 +15,7 @@ export function VoiceButton({ voice, compact }: { voice: VoiceDto; compact: bool
   if (!voice.joinUrl) return null;
   const count = voice.userIds.length;
   const where = voice.channelName ? ` #${voice.channelName}` : "";
-  const label = count > 0 ? `Join voice${where}, ${count} in there` : `Join voice${where}`;
-  const who =
-    count === 0
-      ? "Nobody is in there yet."
-      : count === 1
-        ? "1 person is in there."
-        : `${count} people are in there.`;
+  const label = count > 0 ? t.voice.joinCount(where, count) : `${t.voice.join}${where}`;
   return (
     <>
       <button
@@ -33,16 +28,16 @@ export function VoiceButton({ voice, compact }: { voice: VoiceDto; compact: bool
         onClick={() => setAsking(true)}
       >
         <HeadphonesIcon size={16} />
-        {!compact && <span>Join voice</span>}
+        {!compact && <span>{t.voice.join}</span>}
         {count > 0 && <span className="voice-count">{count}</span>}
       </button>
       {asking && (
         <Sheet labelledBy="join-voice-title" onClose={() => setAsking(false)}>
           <h1 id="join-voice-title">
-            {voice.channelName ? `Join #${voice.channelName}?` : "Join voice?"}
+            {voice.channelName ? t.voice.askChannel(voice.channelName) : t.voice.ask}
           </h1>
           <p className="small muted" style={{ margin: 0 }}>
-            This opens the voice channel in Root and joins the call. {who}
+            {t.voice.explain(count)}
           </p>
           <div style={{ display: "flex", gap: 8 }}>
             <button
@@ -51,7 +46,7 @@ export function VoiceButton({ voice, compact }: { voice: VoiceDto; compact: bool
               style={{ flex: 1 }}
               onClick={() => setAsking(false)}
             >
-              Cancel
+              {t.common.cancel}
             </button>
             <a
               className="btn btn-primary"
@@ -62,7 +57,7 @@ export function VoiceButton({ voice, compact }: { voice: VoiceDto; compact: bool
               onClick={() => setAsking(false)}
               data-autofocus
             >
-              Join voice
+              {t.voice.join}
             </a>
           </div>
         </Sheet>
@@ -74,7 +69,7 @@ export function VoiceButton({ voice, compact }: { voice: VoiceDto; compact: bool
 /** Headphones next to the name of someone in the voice channel. */
 export function InVoiceMark() {
   return (
-    <span className="in-voice" title="In voice" role="img" aria-label="In voice">
+    <span className="in-voice" title={t.voice.inVoice} role="img" aria-label={t.voice.inVoice}>
       <HeadphonesIcon size={13} />
     </span>
   );

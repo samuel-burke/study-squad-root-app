@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toGatewayError, type StudyRoomGateway } from "../api/gateway";
 import { SUPPORT } from "../lib/support";
 import { Sheet } from "./Sheet";
+import { t } from "../i18n";
 
 /**
  * An anonymous note for the developer. The server sends only the text, with no
@@ -37,14 +38,14 @@ export function FeedbackSheet({
 
   return (
     <Sheet labelledBy="feedback-title" onClose={onClose}>
-      <h1 id="feedback-title">Send feedback</h1>
+      <h1 id="feedback-title">{t.settings.sendFeedback}</h1>
       {sent ? (
         <>
           <div role="status" className="small">
-            Thanks! Your note is on its way to the Study Squad developer.
+            {t.feedback.thanks}
           </div>
           <button type="button" className="btn btn-primary" onClick={onClose} data-autofocus>
-            Done
+            {t.common.done}
           </button>
         </>
       ) : (
@@ -56,10 +57,7 @@ export function FeedbackSheet({
           }}
         >
           <label className="field">
-            <span className="small muted">
-              Ideas, bugs, anything. It goes straight to the Study Squad developer, anonymously: no
-              name or community is attached.
-            </span>
+            <span className="small muted">{t.feedback.intro}</span>
             <textarea
               className="input feedback-input"
               rows={5}
@@ -74,7 +72,7 @@ export function FeedbackSheet({
             </span>
           </label>
           <span className="tiny dim">
-            Want a reply? Email {SUPPORT.email} or message {SUPPORT.rootUsername} on Root instead.
+            {t.feedback.wantReply(SUPPORT.email, SUPPORT.rootUsername)}
           </span>
           {error && (
             <div role="alert" className="small" style={{ color: "var(--coral-text)" }}>
@@ -88,10 +86,10 @@ export function FeedbackSheet({
               style={{ flex: 1 }}
               disabled={empty || busy}
             >
-              {busy ? "Sending…" : "Send"}
+              {busy ? t.feedback.sending : t.feedback.send}
             </button>
             <button type="button" className="btn" style={{ flex: 1 }} onClick={onClose}>
-              Cancel
+              {t.common.cancel}
             </button>
           </div>
         </form>

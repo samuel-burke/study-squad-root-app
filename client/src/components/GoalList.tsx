@@ -10,6 +10,7 @@ import {
 } from "react";
 import { goalDuration } from "../lib/view";
 import { ChevronIcon, CloseIcon, GripIcon, PencilIcon, PlusIcon } from "./Icons";
+import { t } from "../i18n";
 
 /** Everything the goal list can ask for. */
 export interface GoalActions {
@@ -88,7 +89,7 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
     actions.reorder(next);
     const goal = byId.get(movedId);
     if (goal) {
-      setAnnouncement(`${goal.text} moved to ${next.indexOf(movedId) + 1} of ${next.length}.`);
+      setAnnouncement(t.goals.moved(goal.text, next.indexOf(movedId) + 1, next.length));
     }
   }
 
@@ -182,7 +183,7 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
             <button
               type="button"
               className="goal-grip"
-              aria-label={`Reorder goal: ${goal.text}. Use the up and down arrow keys.`}
+              aria-label={t.goals.reorder(goal.text)}
               disabled={busy}
               onPointerDown={(e) => startDrag(e, goal.id)}
               onPointerMove={moveDrag}
@@ -204,11 +205,11 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
             <span className="goal-body">
               <span className="text">{goal.text}</span>
               {!goal.done && index === 0 && open.length > 1 && (
-                <span className="goal-current tiny">On your card</span>
+                <span className="goal-current tiny">{t.goals.onYourCard}</span>
               )}
               {goal.done && goal.completedAt !== null && (
                 <span className="took tiny dim tabular">
-                  Took {goalDuration(goal.createdAt, goal.completedAt)}
+                  {t.goals.took(goalDuration(goal.createdAt, goal.completedAt))}
                 </span>
               )}
             </span>
@@ -216,7 +217,7 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
           <button
             type="button"
             className="goal-action"
-            aria-label={`Edit goal: ${goal.text}`}
+            aria-label={t.goals.editGoal(goal.text)}
             disabled={busy}
             onClick={() => setEditingId(goal.id)}
           >
@@ -225,7 +226,7 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
           <button
             type="button"
             className="goal-action"
-            aria-label={`Remove goal: ${goal.text}`}
+            aria-label={t.goals.removeGoal(goal.text)}
             disabled={busy}
             onClick={() => actions.remove(goal.id)}
           >
@@ -239,40 +240,36 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
   return (
     <>
       {open.length > 0 ? (
-        <ul className="goal-list" aria-label="Open goals">
+        <ul className="goal-list" aria-label={t.goals.open}>
           {open.map(row)}
         </ul>
       ) : (
-        <div className="small dim">
-          {done.length > 0
-            ? "All done. Add another goal to keep going."
-            : "No goals yet. Add one so the room knows what you're working on."}
-        </div>
+        <div className="small dim">{done.length > 0 ? t.goals.allDone : t.goals.none}</div>
       )}
       {adding ? (
         <form className="add-goal" onSubmit={submit}>
           <label htmlFor={inputId} className="visually-hidden">
-            New goal
+            {t.goals.newGoal}
           </label>
           <input
             id={inputId}
             className="input"
             value={text}
             maxLength={LIMITS.goalTextMaxLength}
-            placeholder="e.g. Finish chapter 4 notes"
+            placeholder={t.goals.placeholder}
             autoFocus
             data-autofocus
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setAdding(false)}
           />
           <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
-            Add
+            {t.goals.add}
           </button>
         </form>
       ) : (
         <button type="button" className="btn btn-dashed" onClick={() => setAdding(true)}>
           <PlusIcon />
-          Add a goal
+          {t.goals.addGoal}
         </button>
       )}
       {done.length > 0 && (
@@ -285,7 +282,7 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
               onClick={() => setShowDone(!showDone)}
             >
               <ChevronIcon size={14} />
-              Finished ({done.length})
+              {t.goals.finished(done.length)}
             </button>
             <button
               type="button"
@@ -293,11 +290,11 @@ export function GoalList({ goals, busy, actions, startAdding = false }: GoalList
               disabled={busy}
               onClick={() => actions.clearDone()}
             >
-              Clear completed
+              {t.goals.clearCompleted}
             </button>
           </div>
           {showDone && (
-            <ul className="goal-list" aria-label="Finished goals">
+            <ul className="goal-list" aria-label={t.goals.finishedGoals}>
               {done.map(row)}
             </ul>
           )}
@@ -340,7 +337,7 @@ function GoalEditor({
   return (
     <form className="edit-goal" onSubmit={submit}>
       <label htmlFor={inputId} className="visually-hidden">
-        Edit goal
+        {t.goals.edit}
       </label>
       <input
         id={inputId}
@@ -353,10 +350,10 @@ function GoalEditor({
         onKeyDown={(e) => e.key === "Escape" && onCancel()}
       />
       <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
-        Save
+        {t.common.save}
       </button>
       <button type="button" className="btn btn-quiet" onClick={onCancel}>
-        Cancel
+        {t.common.cancel}
       </button>
     </form>
   );

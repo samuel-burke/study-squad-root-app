@@ -30,6 +30,15 @@ import { useSounds } from "./state/useSounds";
 import { MiniPlayer, SoundsSheet } from "./components/SoundsSheet";
 import { useStudyRoom } from "./state/useStudyRoom";
 import { myTableView } from "./lib/view";
+import {
+  loadLanguage,
+  pickLanguage,
+  setLanguage,
+  storedLanguage,
+  storeLanguage,
+  t,
+  type Lang,
+} from "./i18n";
 
 type Overlay =
   // `keys`: opened from the keyboard, so the sheet starts in its text box.
@@ -44,6 +53,17 @@ type Overlay =
 
 export function App({ gateway }: { gateway: StudyRoomGateway }) {
   const { state, actions } = useStudyRoom(gateway);
+  // Your own pick, then your device, then the community default. Set before
+  // anything below renders, so the whole app speaks it.
+  const [language, setOwnLanguage] = useState(storedLanguage);
+  const lang = pickLanguage(language, navigator.languages, state.room?.features.language ?? "");
+  setLanguage(lang);
+  const [, languageLoaded] = useState(0);
+  useEffect(() => void loadLanguage(lang).then(() => languageLoaded((n) => n + 1)), [lang]);
+  const chooseLanguage = useCallback((lang: Lang | null) => {
+    storeLanguage(lang);
+    setOwnLanguage(lang);
+  }, []);
   const compact = useMediaQuery("(max-width: 760px)");
   const [screen, setScreen] = useState<"room" | "progress">("room");
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -177,12 +197,13 @@ export function App({ gateway }: { gateway: StudyRoomGateway }) {
           void (you.onRoomTimer ? actions.leaveRoomTimer() : actions.endSolo());
           return;
         }
-        const what = you.onRoomTimer
-          ? "leave the room timer"
-          : you.status === "soloBreak"
-            ? "skip your solo break"
-            : "end your solo timer";
-        setHint(`Press E again to ${what}`);
+        setHint(
+          you.onRoomTimer
+            ? t.app.pressEToLeave
+            : you.status === "soloBreak"
+              ? t.app.pressEToSkipBreak
+              : t.app.pressEToEndSolo,
+        );
       },
       enter: () => {
         if (you.keepGoingEndsAt > now) void actions.keepGoing();
@@ -220,7 +241,7 @@ export function App({ gateway }: { gateway: StudyRoomGateway }) {
   if (state.status === "loading") {
     return (
       <div className="status-screen" role="status">
-        Opening the room…
+        {t.app.opening}
       </div>
     );
   }
@@ -228,9 +249,9 @@ export function App({ gateway }: { gateway: StudyRoomGateway }) {
   if (state.status === "error" || !state.room || !state.me) {
     return (
       <div className="status-screen" role="alert">
-        <div>{state.error ?? "Couldn't open Study Squad."}</div>
+        <div>{state.error ?? t.app.couldntOpen}</div>
         <button type="button" className="btn btn-primary" onClick={() => void actions.reload()}>
-          Try again
+          {t.common.tryAgain}
         </button>
       </div>
     );
@@ -355,6 +376,8 @@ export function App({ gateway }: { gateway: StudyRoomGateway }) {
           onClose={() => setOverlay(null)}
           onSendFeedback={() => setOverlay({ kind: "feedback" })}
           onShowShortcuts={() => setOverlay({ kind: "shortcuts" })}
+          language={language}
+          onLanguage={chooseLanguage}
         />
       )}
       {overlay?.kind === "shortcuts" && <ShortcutsSheet onClose={() => setOverlay(null)} />}

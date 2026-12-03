@@ -1,12 +1,13 @@
-import { formatXp, type BossDto } from "@studyroom/core";
+import type { BossDto } from "@studyroom/core";
 import { percent } from "../lib/view";
 import { SwordIcon } from "./Icons";
+import { locale, num, t } from "../i18n";
 
 const DAY_MS = 86_400_000;
 
 function daysLeft(boss: BossDto, now: number): string {
   const days = Math.max(0, Math.ceil((boss.endsAt - now) / DAY_MS));
-  return days === 1 ? "1 day left" : `${days} days left`;
+  return t.boss.daysLeft(days);
 }
 
 function hpLeft(boss: BossDto) {
@@ -16,24 +17,29 @@ function hpLeft(boss: BossDto) {
 /** "7,320 of 12,000" — HP left rounds up so a boss never reads 0 before it's defeated. */
 export function hpText(boss: BossDto): string {
   const left = boss.defeated ? 0 : Math.ceil(hpLeft(boss));
-  return `${formatXp(left)} of ${formatXp(boss.maxHpXp)}`;
+  return t.boss.hpOf(num(left), num(boss.maxHpXp));
 }
 
 /** "Strength 1.5×" — 1 decimal like the combo, or 2 when needed so 1.25 doesn't read as 1.3. */
 export function strengthText(boss: BossDto): string {
   const digits = Number.isInteger(boss.strength * 10) ? 1 : 2;
-  return `Strength ${boss.strength.toFixed(digits)}×`;
+  return t.boss.strength(
+    boss.strength.toLocaleString(locale, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }),
+  );
 }
 
 export function BossCard({ boss, now }: { boss: BossDto; now: number }) {
   const left = hpLeft(boss);
   const defeatedPct = percent(boss.damageXp, boss.maxHpXp);
   return (
-    <section aria-label="Weekly boss" className="card boss">
+    <section aria-label={t.boss.weekly} className="card boss">
       <div className="row-between">
         <div className="eyebrow">
           <SwordIcon />
-          Weekly boss
+          {t.boss.weekly}
         </div>
         <div className="tiny muted">{daysLeft(boss, now)}</div>
       </div>
@@ -50,7 +56,7 @@ export function BossCard({ boss, now }: { boss: BossDto; now: number }) {
         <div
           className="bar"
           role="meter"
-          aria-label={`${boss.name} health`}
+          aria-label={t.boss.health(boss.name)}
           aria-valuemin={0}
           aria-valuemax={boss.maxHpXp}
           aria-valuenow={left}
@@ -61,8 +67,8 @@ export function BossCard({ boss, now }: { boss: BossDto; now: number }) {
           className="row-between tabular"
           style={{ marginTop: 6, fontSize: 13, color: "var(--boss-muted)" }}
         >
-          <span>{hpText(boss)} HP left</span>
-          <span>{defeatedPct}% defeated</span>
+          <span>{t.boss.hpLeft(hpText(boss))}</span>
+          <span>{t.boss.defeated(defeatedPct)}</span>
         </div>
       </div>
     </section>
@@ -73,8 +79,12 @@ export function MobileBoss({ boss }: { boss: BossDto }) {
   return (
     <div className="mobile-boss">
       <div className="row-between">
-        <span style={{ fontWeight: 700, color: "var(--coral-text)" }}>Boss: {boss.name}</span>
-        <span style={{ color: "var(--boss-muted)" }}>{hpText(boss).replace(" of ", " / ")} HP</span>
+        <span style={{ fontWeight: 700, color: "var(--coral-text)" }}>
+          {t.boss.boss(boss.name)}
+        </span>
+        <span style={{ color: "var(--boss-muted)" }}>
+          {num(boss.defeated ? 0 : Math.ceil(hpLeft(boss)))} / {num(boss.maxHpXp)} HP
+        </span>
       </div>
       <div className="bar" aria-hidden="true">
         <span style={{ width: `${100 - percent(boss.damageXp, boss.maxHpXp)}%` }} />

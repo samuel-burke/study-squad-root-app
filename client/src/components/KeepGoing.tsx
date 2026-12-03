@@ -1,4 +1,5 @@
 import { formatCountdown } from "@studyroom/core";
+import { t } from "../i18n";
 
 interface KeepGoingProps {
   endsAt: number;
@@ -20,9 +21,9 @@ export function KeepGoing({ endsAt, now, busy, onKeepGoing }: KeepGoingProps) {
       disabled={busy}
       onClick={onKeepGoing}
       aria-keyshortcuts="Enter"
-      title="Stay on the room timer for the next cycle"
+      title={t.room.keepGoingTitle}
     >
-      Keep going · {formatCountdown(endsAt - now).replace(/^0(\d)/, "$1")}
+      {t.room.keepGoing} · {formatCountdown(endsAt - now).replace(/^0(\d)/, "$1")}
     </button>
   );
 }

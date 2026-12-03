@@ -1,6 +1,7 @@
 import type { MyStatusDto } from "@studyroom/core";
 import { percent } from "../lib/view";
 import { GoalList, type GoalActions } from "./GoalList";
+import { t } from "../i18n";
 
 interface SessionPanelProps {
   me: MyStatusDto;
@@ -17,7 +18,7 @@ export function XpBar({
   return (
     <div className="xp">
       <div className="row-between small muted tabular">
-        <span style={{ fontWeight: 700, color: "var(--text)" }}>Level {me.level}</span>
+        <span style={{ fontWeight: 700, color: "var(--text)" }}>{t.xp.level(me.level)}</span>
         <span>
           {me.xpIntoLevel} / {me.xpForNextLevel} XP
         </span>
@@ -26,7 +27,7 @@ export function XpBar({
         className="bar"
         style={{ marginTop: 6 }}
         role="progressbar"
-        aria-label={`Level ${me.level} progress`}
+        aria-label={t.xp.levelProgress(me.level)}
         aria-valuemin={0}
         aria-valuemax={me.xpForNextLevel}
         aria-valuenow={me.xpIntoLevel}
@@ -39,9 +40,9 @@ export function XpBar({
 
 export function SessionPanel({ me, xpEnabled, busy, goalActions }: SessionPanelProps) {
   return (
-    <section aria-label="Your session" className="card" style={{ gap: 14 }}>
+    <section aria-label={t.goals.yourSession} className="card" style={{ gap: 14 }}>
       {xpEnabled && <XpBar me={me} />}
-      <h2 style={{ fontSize: 17 }}>Your goals this session</h2>
+      <h2 style={{ fontSize: 17 }}>{t.goals.thisSession}</h2>
       <GoalList goals={me.goals} busy={busy} actions={goalActions} />
     </section>
   );

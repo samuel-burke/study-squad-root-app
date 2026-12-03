@@ -36,6 +36,7 @@ import {
 } from "@studyroom/core";
 import type { GatewayHandlers, Profile, StartRequest, StudyRoomGateway } from "./gateway";
 import { GatewayError, toGatewayError } from "./gateway";
+import { t } from "../i18n";
 
 /** Fake profile pictures (CC0 photos, see CREDITS.md), named by user id. */
 const AVATARS = import.meta.glob<string>("../assets/demo-avatars/*.jpg", {
@@ -730,7 +731,7 @@ export class DemoGateway implements StudyRoomGateway {
 
   private nameOf(userId: string) {
     return userId === DEMO_USER_ID
-      ? "You"
+      ? t.common.you
       : (BOTS.find((b) => b.userId === userId)?.name ?? "Someone");
   }
 

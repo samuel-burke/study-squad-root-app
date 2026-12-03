@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { t } from "../i18n";
 
 interface State {
   failed: boolean;
@@ -23,13 +24,13 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     if (!this.state.failed) return this.props.children;
     return (
       <div className="status-screen" role="alert">
-        <div>Something went wrong in Study Squad.</div>
+        <div>{t.app.crashed}</div>
         <button
           type="button"
           className="btn btn-primary"
           onClick={() => this.setState({ failed: false })}
         >
-          Try again
+          {t.common.tryAgain}
         </button>
       </div>
     );
